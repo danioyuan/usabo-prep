@@ -191,14 +191,46 @@ let session = {
   meta: null,
 };
 
-// Navigation
-function switchTab(tabId) {
+// Navigation (with full browser Back/Forward support via hashchange)
+function activateTabUI(tabId) {
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
-  window.location.hash = tabId;
+}
+
+function switchTab(tabId, updateHash = true) {
+  activateTabUI(tabId);
+  if (tabId === 'analysis') {
+    // Ensure analysis reflects any newly practiced questions
+    renderAnalysis();
+  }
+  if (updateHash && window.location.hash !== `#${tabId}`) {
+    window.location.hash = tabId;
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 window.switchTab = switchTab;
+
+window.addEventListener('hashchange', () => {
+  if (!currentUser) return;
+  const raw = window.location.hash.replace('#', '');
+  if (raw.startsWith('solver/')) {
+    const qid = raw.slice('solver/'.length);
+    const q = QUESTIONS.find(x => x.id === qid);
+    if (q) {
+      activateTabUI('solver');
+      beginSession([q], { years: [q.year], wrongOnly: false, randomize: false, topic: q.topic, single: true, fromAnalysis: true });
+      return;
+    }
+  }
+  const tab = ['analysis', 'study-guide', 'solver', 'cheatsheets'].includes(raw) ? raw : 'analysis';
+  // Hide any single-question view when navigating back to solver setup or another tab
+  if (tab === 'solver' && session.active && session.meta && session.meta.single) {
+    session.active = false;
+    document.getElementById('solver-active-card').style.display = 'none';
+    document.getElementById('solver-setup-card').style.display = 'block';
+  }
+  switchTab(tab, false);
+});
 
 document.querySelectorAll('[data-tab]').forEach(el => {
   el.addEventListener('click', e => {
@@ -399,29 +431,65 @@ function renderAnalysis() {
     </div>
   `;
 
-  // Heatmap (years that this user has attempted)
+  // Heatmap (years that this user has attempted) — compact 50 columns + rich hover tooltip
   const qMap = {};
   QUESTIONS.forEach(q => { qMap[`${q.year}-${q.number}`] = q; });
   const hmYears = Object.keys(data.by_year).map(Number).sort((a, b) => a - b);
-  let html = '<table class="heatmap-table"><thead><tr><th>Year</th>';
+  let html = '<table class="heatmap-table"><thead><tr><th class="hm-year-col">Year</th>';
   for (let i = 1; i <= 50; i++) html += `<th>${i}</th>`;
   html += '</tr></thead><tbody>';
   hmYears.forEach(yr => {
-    html += `<tr><th style="text-align:left;padding-right:8px;">${yr}</th>`;
+    html += `<tr><th class="hm-year-col">${yr}</th>`;
     for (let i = 1; i <= 50; i++) {
       const q = qMap[`${yr}-${i}`];
       const s = q ? getEffectiveScore(q) : null;
-      let cls = 'hm-na', title = `${yr} Q#${i}`;
-      if (s === 1) { cls = 'hm-1'; title += ' — Correct'; }
-      else if (s !== null && s > 0) { cls = 'hm-partial'; title += ` — Partial (${s})`; }
-      else if (s === 0) { cls = 'hm-0'; title += ' — Missed'; }
-      else { title += ' — Not attempted'; }
-      html += `<td><div class="hm-cell ${cls}" title="${title}" onclick="openSingleQuestion('${yr}-${i}')"></div></td>`;
+      let cls = 'hm-na', status = 'Not attempted';
+      if (s === 1) { cls = 'hm-1'; status = 'Correct'; }
+      else if (s !== null && s > 0) { cls = 'hm-partial'; status = `Partial (${s})`; }
+      else if (s === 0) { cls = 'hm-0'; status = 'Missed'; }
+      const topic = q ? escapeHtml(q.topic) : '—';
+      const subtopic = q ? escapeHtml(q.subtopic) : '—';
+      html += `<td><div class="hm-cell ${cls}" data-qid="${yr}-${i}" data-status="${status}" data-topic="${topic}" data-subtopic="${subtopic}" onclick="openSingleQuestion('${yr}-${i}')"></div></td>`;
     }
     html += '</tr>';
   });
   html += '</tbody></table>';
-  document.getElementById('heatmap-container').innerHTML = html;
+  const hmEl = document.getElementById('heatmap-container');
+  hmEl.innerHTML = html;
+
+  // Bind rich hover tooltip
+  const tip = document.getElementById('hm-tooltip');
+  hmEl.querySelectorAll('.hm-cell').forEach(cell => {
+    cell.addEventListener('mouseenter', e => {
+      const qid = cell.dataset.qid.replace('-', ' Q#');
+      const st = cell.dataset.status;
+      const stColor = st === 'Correct' ? '#34d399' : st.startsWith('Partial') ? '#fbbf24' : st === 'Missed' ? '#fb7185' : '#94a3b8';
+      tip.innerHTML = `
+        <div class="hm-tooltip-head">
+          <span>${qid}</span>
+          <span style="color:${stColor};">${st}</span>
+        </div>
+        <div class="hm-tooltip-row"><strong>Topic:</strong> ${cell.dataset.topic}</div>
+        <div class="hm-tooltip-row"><strong>Subtopic:</strong> ${cell.dataset.subtopic}</div>
+        <div style="color:#94a3b8;font-size:0.72rem;margin-top:4px;">Click to practice this problem</div>
+      `;
+      tip.classList.add('visible');
+      positionTooltip(e, tip);
+    });
+    cell.addEventListener('mousemove', e => positionTooltip(e, tip));
+    cell.addEventListener('mouseleave', () => tip.classList.remove('visible'));
+  });
+}
+
+function positionTooltip(e, tip) {
+  const pad = 14;
+  let x = e.clientX + pad;
+  let y = e.clientY + pad;
+  const rect = tip.getBoundingClientRect();
+  if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+  if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+  tip.style.left = `${Math.max(8, x)}px`;
+  tip.style.top = `${Math.max(8, y)}px`;
 }
 
 // ==================== STUDY CHECKLIST ====================
@@ -503,6 +571,12 @@ function initSolverControls() {
   document.getElementById('btn-check-answer').addEventListener('click', checkCurrentAnswer);
   document.getElementById('btn-next-question').addEventListener('click', nextQuestion);
   document.getElementById('btn-end-session').addEventListener('click', finishSession);
+  document.getElementById('btn-back-analysis').addEventListener('click', () => {
+    session.active = false;
+    document.getElementById('solver-active-card').style.display = 'none';
+    document.getElementById('solver-setup-card').style.display = 'block';
+    switchTab('analysis');
+  });
   document.getElementById('btn-new-session').addEventListener('click', () => {
     document.getElementById('solver-summary-card').style.display = 'none';
     document.getElementById('solver-setup-card').style.display = 'block';
@@ -576,8 +650,14 @@ function startPracticeSession() {
 window.openSingleQuestion = function(qid) {
   const q = QUESTIONS.find(x => x.id === qid);
   if (!q) return;
-  switchTab('solver');
-  beginSession([q], { years: [q.year], wrongOnly: false, randomize: false, topic: q.topic, single: true });
+  document.getElementById('hm-tooltip').classList.remove('visible');
+  // Ensure #analysis is in history before navigating to #solver/{qid} so browser Back returns to #analysis
+  if (!window.location.hash || window.location.hash === '#') {
+    history.replaceState(null, '', '#analysis');
+  }
+  activateTabUI('solver');
+  window.location.hash = `solver/${qid}`;
+  beginSession([q], { years: [q.year], wrongOnly: false, randomize: false, topic: q.topic, single: true, fromAnalysis: true });
 };
 
 function beginSession(qList, meta) {
@@ -630,19 +710,30 @@ function renderCurrentQuestion() {
   document.getElementById('prob-stem').textContent = q.stem;
 
   const figBox = document.getElementById('prob-figures');
-  if (q.images && q.images.length > 0) {
-    figBox.innerHTML = q.images.map(src => `
-      <div class="problem-fig-box">
-        <div class="problem-fig-bar">
-          <span>Original Exam Page Reference (click image to zoom)</span>
-          <span class="mono">${q.year} Q#${q.number}</span>
+  const pageImgs = (q.page_images && q.page_images.length > 0) ? q.page_images : (q.images || []);
+  const autoOpen = Boolean(q.has_figure || (q.images && q.images.length > 0));
+  if (pageImgs.length > 0) {
+    const label = autoOpen
+      ? `📄 Original Exam PDF Page (${q.year} Q#${q.number} — includes figure/diagram; click image to zoom)`
+      : `📄 View Original Exam PDF Page (${q.year} Q#${q.number} — click to expand & verify OCR)`;
+    figBox.innerHTML = `
+      <details class="orig-page-details" ${autoOpen ? 'open' : ''}>
+        <summary>
+          <span>${label}</span>
+          <span class="mono" style="font-size:0.76rem;">${pageImgs.length > 1 ? `${pageImgs.length} pages` : '1 page'} ▾</span>
+        </summary>
+        <div class="orig-page-body">
+          ${pageImgs.map(src => `<img src="${src}" alt="Original PDF page for ${q.year} Question ${q.number}" onclick="openLightbox('${src}')" loading="lazy" />`).join('')}
         </div>
-        <img src="${src}" alt="Figure for ${q.year} Question ${q.number}" onclick="openLightbox('${src}')" loading="lazy" />
-      </div>
-    `).join('');
+      </details>
+    `;
   } else {
     figBox.innerHTML = '';
   }
+
+  // Show "Back to Analysis" button when opened from heatmap
+  const backBtn = document.getElementById('btn-back-analysis');
+  backBtn.style.display = (session.meta && session.meta.fromAnalysis) ? 'inline-flex' : 'none';
 
   const multi = isMultiAnswer(q);
   document.getElementById('prob-multiselect-hint').style.display = multi ? 'block' : 'none';

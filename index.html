@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body class="picking-user">
   <!-- Full-screen User Landing Screen (shown BEFORE any user content) -->
@@ -324,7 +324,10 @@
             <button class="btn btn-primary" id="btn-check-answer">Check Answer</button>
             <button class="btn btn-primary" id="btn-next-question" style="display:none;">Next Question &rarr;</button>
           </div>
-          <button class="btn btn-outline btn-sm" id="btn-end-session">End Session Early</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm" id="btn-back-analysis" style="display:none;">&larr; Back to Analysis</button>
+            <button class="btn btn-outline btn-sm" id="btn-end-session">End Session Early</button>
+          </div>
         </div>
 
         <div id="prob-explanation" class="explanation-box" style="display:none;"></div>
@@ -624,10 +627,12 @@
 
   </div><!-- /#app-shell -->
 
+  <div class="hm-tooltip" id="hm-tooltip"></div>
+
   <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
     <img id="lightbox-img" src="" alt="Enlarged exam figure" />
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
