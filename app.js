@@ -132,6 +132,7 @@ window.selectUser = function(userId) {
   const found = users.find(u => u.id === userId) || users[0];
   currentUser = found;
   document.getElementById('nav-user-name').textContent = found.name;
+  document.body.classList.remove('picking-user');
   document.getElementById('user-overlay').classList.remove('open');
 
   // Reset active session if switching users
@@ -853,6 +854,7 @@ function escapeHtml(str) {
 // ==================== USER PICKER EVENTS & BOOTSTRAP ====================
 document.getElementById('btn-switch-user').addEventListener('click', () => {
   renderUserPicker();
+  document.body.classList.add('picking-user');
   document.getElementById('user-overlay').classList.add('open');
 });
 

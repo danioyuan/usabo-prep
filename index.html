@@ -7,9 +7,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
-<body>
+<body class="picking-user">
+  <!-- Full-screen User Landing Screen (shown BEFORE any user content) -->
+  <div class="user-overlay open" id="user-overlay">
+    <div class="user-modal">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+        <span class="brand-icon" style="width:42px;height:42px;font-size:1.3rem;">🧬</span>
+        <div>
+          <h2 style="font-size:1.45rem;font-weight:800;line-height:1.2;">Who's practicing today?</h2>
+          <p style="font-size:0.9rem;color:var(--text-muted);margin-top:2px;">Choose an existing profile or create a new user. Each user's practice history stays separate.</p>
+        </div>
+      </div>
+      <div class="user-list" id="user-picker-list"></div>
+      <form class="new-user-form" id="new-user-form">
+        <input type="text" class="text-input" id="new-user-input" placeholder="Create new user (e.g., Chensong)..." maxlength="32" required />
+        <button type="submit" class="btn btn-primary">Create</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell">
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#analysis" class="brand" data-tab="analysis">
@@ -603,27 +622,12 @@
     </section>
   </main>
 
-  <div class="user-overlay open" id="user-overlay">
-    <div class="user-modal">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-        <span class="brand-icon">🧬</span>
-        <div>
-          <h2 style="font-size:1.3rem;font-weight:800;line-height:1.2;">Who's practicing today?</h2>
-          <p style="font-size:0.86rem;color:var(--text-muted);">Choose an existing profile or create a new user. Each user's practice history stays separate.</p>
-        </div>
-      </div>
-      <div class="user-list" id="user-picker-list"></div>
-      <form class="new-user-form" id="new-user-form">
-        <input type="text" class="text-input" id="new-user-input" placeholder="Create new user (e.g., Chensong)..." maxlength="32" required />
-        <button type="submit" class="btn btn-primary">Create</button>
-      </form>
-    </div>
-  </div>
+  </div><!-- /#app-shell -->
 
   <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
     <img id="lightbox-img" src="" alt="Enlarged exam figure" />
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

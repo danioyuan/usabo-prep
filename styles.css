@@ -639,19 +639,24 @@ select.input-select {
   background: #fff;
 }
 
-/* User Picker Overlay */
+/* Hide main app completely until a user is selected */
+body.picking-user #app-shell {
+  display: none;
+}
+
+/* User Picker Landing Screen */
 .user-overlay {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(6px);
+  background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 50%, #eff6ff 100%);
   display: none;
-  place-items: center;
-  padding: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
 }
 
-.user-overlay.open { display: grid; }
+.user-overlay.open { display: flex; }
 
 .user-modal {
   background: var(--surface);
