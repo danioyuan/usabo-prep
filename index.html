@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amy's USABO Prep Hub — Analysis, Study Guide, Problem Solver &amp; Cheat Sheets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#analysis" class="brand" data-tab="analysis">
+        <span class="brand-icon">🧬</span>
+        <span>Amy's USABO Hub</span>
+      </a>
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="analysis">1. Performance Analysis</button>
+        <button class="nav-tab" data-tab="study-guide">2. Study Guide</button>
+        <button class="nav-tab" data-tab="solver">3. Problem Solver</button>
+        <button class="nav-tab" data-tab="cheatsheets">4. Cheat Sheets</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: PERFORMANCE ANALYSIS ==================== -->
+    <section id="tab-analysis" class="tab-panel active">
+      <div class="page-header">
+        <h1>Amy's USABO Open Exam Performance Analysis</h1>
+        <p>Comprehensive diagnostic across 9 completed USABO Open Exams (2011–2019, 449 scored questions).</p>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom: 20px;" id="kpi-grid"></div>
+
+      <div class="callout">
+        <strong>Key Diagnostic Takeaway:</strong> Amy averages <strong>27.8 / 50 (55.6%)</strong>—already competitive with historic USABO Semifinalist cutoffs on easier years (2011, 2013, 2014, 2019), but her score drops sharply when exams emphasize <strong>diagrams/graphs (38.5%)</strong>, <strong>quantitative calculations (50.0%)</strong>, <strong>Plant Anatomy &amp; Physiology (50.0%)</strong>, and <strong>Animal A&amp;P (53.7%, which is 25% of the entire exam)</strong>. Closing those gaps is the fastest path to a consistent <strong>38–42+/50</strong>.
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+          <div class="card-title">Score Trend by Year (2011–2019)</div>
+          <div class="card-sub">Out of 50 points. Notice the 2015–2018 dip (heavier experimental &amp; select-all format) and strong 2019 rebound (32/50).</div>
+          <div class="year-chart" id="year-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Accuracy by Official USABO Topic</div>
+          <div class="card-sub">Sorted weakest to strongest, alongside each topic's official USABO Open Exam weight.</div>
+          <div id="topic-bars"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+          <div class="card-title">Performance by Question Style</div>
+          <div class="card-sub">Amy's biggest cross-cutting bottleneck is interpreting figures, graphs, and quantitative problems—not pure conceptual recall.</div>
+          <div id="qtype-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Strongest vs. Weakest Subtopics</div>
+          <div class="card-sub">Subtopics with at least 8 questions across 2011–2019.</div>
+          <div id="subtopic-highlights"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Per-Question Record Heatmap (2011–2019)</span>
+          <span style="font-size:0.78rem;font-weight:500;color:var(--text-muted);display:flex;gap:10px;align-items:center;">
+            <span><span class="hm-cell hm-1" style="display:inline-block;vertical-align:middle;"></span> Correct</span>
+            <span><span class="hm-cell hm-partial" style="display:inline-block;vertical-align:middle;"></span> Partial</span>
+            <span><span class="hm-cell hm-0" style="display:inline-block;vertical-align:middle;"></span> Missed</span>
+          </span>
+        </div>
+        <div class="card-sub">Click any question square to open and practice that exact problem in the Problem Solver.</div>
+        <div class="heatmap-wrap" id="heatmap-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PRACTICAL STUDY GUIDE ==================== -->
+    <section id="tab-study-guide" class="tab-panel">
+      <div class="page-header">
+        <h1>Practical USABO Study Guide for Amy</h1>
+        <p>A targeted, high-ROI roadmap built from Amy's 203 missed questions and official USABO Open Exam weightings.</p>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom: 20px;">
+        <div class="card">
+          <span class="badge badge-rose" style="margin-bottom:8px;">Priority #1 · Highest ROI</span>
+          <div class="card-title">Animal Anatomy &amp; Physiology</div>
+          <p class="card-sub">25% of exam · Amy's avg: 53.7% (51 missed)</p>
+          <p style="font-size:0.9rem;color:var(--text-muted);">
+            Because Animal A&amp;P is a quarter of the entire test, raising this from 54% to 80% alone adds <strong>+3.2 points per exam</strong>. Focus on <strong>Endocrinology (41.7%)</strong>, <strong>Digestion/Muscle/Embryology (41.2%)</strong>, and <strong>Renal/Cardio (53.3%)</strong>. Skip heavy review of Immunology (already 73.3%!).
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-rose" style="margin-bottom:8px;">Priority #2 · Lowest Score</span>
+          <div class="card-title">Plant Anatomy &amp; Physiology</div>
+          <p class="card-sub">15% of exam · Amy's avg: 50.0% (36 missed)</p>
+          <p style="font-size:0.9rem;color:var(--text-muted);">
+            Most USABO students under-study plants, making this a massive differentiator. Master <strong>Water Potential (&Psi; = &Psi;<sub>s</sub> + &Psi;<sub>p</sub>)</strong>, <strong>C3/C4/CAM &amp; Light Reactions (37.5%)</strong>, <strong>Plant Hormones</strong>, and <strong>Secondary Growth / Vascular Anatomy (46.2%)</strong>.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-amber" style="margin-bottom:8px;">Priority #3 · Cross-Cutting Skill</span>
+          <div class="card-title">Figures, Graphs &amp; Calculations</div>
+          <p class="card-sub">Diagrams: 38.5% · Quantitative: 50.0%</p>
+          <p style="font-size:0.9rem;color:var(--text-muted);">
+            Amy scores 62–68% on pure text questions but only 38.5% when a figure, gel, pedigree, or graph is involved. Practicing a repeatable <strong>4-Step Figure Protocol</strong> and drilling core formulas will unlock +4–6 points immediately.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+          <div class="card-title">8-Week High-Yield Study Schedule</div>
+          <div class="card-sub">Check off milestones as you complete them (saved automatically in your browser).</div>
+          <div id="study-checklist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Targeted Textbooks &amp; Exact Chapters</div>
+          <div class="card-sub">Don't re-read Campbell cover to cover—focus on the exact chapters behind Amy's missed problems.</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Weak Area</th><th>Primary Resource &amp; Chapters</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Plant A&amp;P</strong><br><span class="badge badge-rose">50.0%</span></td>
+                <td><em>Campbell Biology (12e)</em> Ch. 10 (Photosynthesis), Ch. 29–30 (Plant Diversity), Ch. 35–39 (Plant Structure, Transport, Nutrition, Reproduction, Hormones).<br><em>Supplement:</em> Raven <em>Biology of Plants</em> Ch. 7, 23–27.</td>
+              </tr>
+              <tr>
+                <td><strong>Animal A&amp;P</strong><br><span class="badge badge-rose">53.7%</span></td>
+                <td><em>Campbell Biology (12e)</em> Ch. 41 (Digestion), Ch. 42 (Circulation/Gas Exchange), Ch. 44 (Osmoregulation), Ch. 45 (Hormones), Ch. 46–47 (Reproduction &amp; Development), Ch. 50.5 (Muscle).<br><em>Supplement:</em> Vander's <em>Human Physiology</em> (Endocrine &amp; Renal).</td>
+              </tr>
+              <tr>
+                <td><strong>Ecology</strong><br><span class="badge badge-amber">54.4%</span></td>
+                <td><em>Campbell Biology (12e)</em> Ch. 52 (Biomes), Ch. 53 (Population Ecology &amp; Survivorship), Ch. 54 (Community Ecology), Ch. 55 (Ecosystems &amp; Nutrient Cycles).</td>
+              </tr>
+              <tr>
+                <td><strong>Cell Bio &amp; Biotech</strong><br><span class="badge badge-slate">56.7%</span></td>
+                <td><em>Campbell Biology (12e)</em> Ch. 9 (Cellular Respiration), Ch. 16–20 (Gene Regulation, Operons, RNAi, CRISPR, PCR/Blots). Focus on experimental/gel questions.</td>
+              </tr>
+              <tr>
+                <td><strong>Genetics &amp; BioSys</strong><br><span class="badge badge-emerald">60.6%+</span></td>
+                <td>Maintain strength! Drill linkage mapping, pedigrees, Hardy-Weinberg calculations (Ch. 14–15, 23), and monophyletic vs. paraphyletic cladograms (Ch. 26).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">USABO Open Exam Tactical Playbook (50 Questions in 50 Minutes)</div>
+        <div class="card-sub">Execution habits specifically designed to fix Amy's 2015–2018 dip on dense experimental and multi-select questions.</div>
+        <div class="grid grid-3">
+          <div>
+            <h4 style="margin-bottom:6px;color:var(--primary);">1. The 4-Step Figure Protocol</h4>
+            <ol style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);">
+              <li>Read the <strong>question stem's last sentence first</strong> so you know what to look for.</li>
+              <li>Check <strong>axes, units, log scales, and controls</strong> before reading data points.</li>
+              <li>For gels/blots/pathways, trace <strong>upstream &rarr; downstream</strong> (inhibition = double negative!).</li>
+              <li>Eliminate any option that contradicts the graph directly, even if it sounds biologically plausible.</li>
+            </ol>
+          </div>
+          <div>
+            <h4 style="margin-bottom:6px;color:var(--primary);">2. Two-Pass Pacing Rule</h4>
+            <ul style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);">
+              <li><strong>Pass 1 (35 min):</strong> Answer every straightforward conceptual question in &le;40 sec. Circle long calculations or dense 2-paragraph experiments to return to.</li>
+              <li><strong>Pass 2 (15 min):</strong> Tackle the circled calculations &amp; multi-select items with a clear head.</li>
+              <li><strong>Zero blanks:</strong> There is no guessing penalty on the USABO Open Exam.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="margin-bottom:6px;color:var(--primary);">3. Spaced Error-Log Drilling</h4>
+            <ul style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);">
+              <li>Use the <strong>Problem Solver</strong> tab in default mode (Amy's missed 2011–2019 questions) for <strong>15–20 min daily</strong> (10–15 questions/day).</li>
+              <li>For every missed question, write a <strong>1-sentence rule</strong> explaining why the right answer works.</li>
+              <li>Save untouched recent exams (<strong>2020–2024</strong>) for timed 50-minute weekend mocks!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ONLINE PROBLEM SOLVER ==================== -->
+    <section id="tab-solver" class="tab-panel">
+      <div class="page-header">
+        <h1>USABO Online Problem Solver</h1>
+        <p>Practice randomized USABO Open Exam problems with instant scoring, per-problem explanations, and session history.</p>
+      </div>
+
+      <!-- Setup Card -->
+      <div class="card" id="solver-setup-card" style="margin-bottom: 20px;">
+        <div class="card-title">
+          <span>Configure Practice Session</span>
+          <span class="badge badge-primary" id="pool-count-badge">Loading...</span>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:0.88rem;color:var(--text-muted);">Select Exam Years:</strong>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline btn-sm" id="btn-years-amy">Amy's Worked Years (2011–2019)</button>
+              <button class="btn btn-outline btn-sm" id="btn-years-all">Select All</button>
+              <button class="btn btn-outline btn-sm" id="btn-years-none">Clear</button>
+            </div>
+          </div>
+          <div class="year-chips" id="year-chips"></div>
+        </div>
+
+        <div class="filter-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-wrong-only" checked />
+            Only select problems Amy got wrong before
+          </label>
+
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="sel-topic" style="font-size:0.88rem;font-weight:600;color:var(--text-muted);">Topic:</label>
+            <select id="sel-topic" class="input-select">
+              <option value="ALL">All Topics</option>
+              <option value="Plant Anatomy & Physiology">Plant Anatomy &amp; Physiology (Amy: 50.0%)</option>
+              <option value="Animal Anatomy & Physiology">Animal Anatomy &amp; Physiology (Amy: 53.7%)</option>
+              <option value="Ecology">Ecology (Amy: 54.4%)</option>
+              <option value="Ethology">Ethology (Amy: 56.5%)</option>
+              <option value="Cell Biology">Cell Biology (Amy: 56.7%)</option>
+              <option value="Genetics & Evolution">Genetics &amp; Evolution (Amy: 60.6%)</option>
+              <option value="Biosystematics">Biosystematics (Amy: 61.1%)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="sel-count" style="font-size:0.88rem;font-weight:600;color:var(--text-muted);">Questions:</label>
+            <select id="sel-count" class="input-select">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="15">15</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+              <option value="999">All Matching</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" id="btn-start-session" style="margin-left:auto;">
+            Start Random Practice Session &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Session Card -->
+      <div class="card" id="solver-active-card" style="display:none;margin-bottom:20px;">
+        <div class="problem-header">
+          <div>
+            <div class="problem-id-title" id="prob-title">2019 USABO Open Exam — Question #1</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;" id="prob-badges"></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;font-size:0.95rem;" id="session-progress">Question 1 of 10</div>
+            <div style="font-size:0.84rem;color:var(--text-muted);" id="session-live-score">Score: 0 / 0</div>
+          </div>
+        </div>
+
+        <div class="bar-track" style="margin-bottom:18px;height:6px;">
+          <div class="bar-fill" id="session-progress-bar" style="width:10%;background:var(--primary);"></div>
+        </div>
+
+        <div class="problem-stem" id="prob-stem"></div>
+        <div class="problem-figures" id="prob-figures"></div>
+        <div id="prob-multiselect-hint" class="callout callout-warn" style="display:none;padding:10px 14px;font-size:0.86rem;">
+          <strong>Multi-Answer Question:</strong> Select all letters that apply, then click <em>Check Answer</em>.
+        </div>
+        <div class="options-list" id="prob-options"></div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary" id="btn-check-answer">Check Answer</button>
+            <button class="btn btn-primary" id="btn-next-question" style="display:none;">Next Question &rarr;</button>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-end-session">End Session Early</button>
+        </div>
+
+        <div id="prob-explanation" class="explanation-box" style="display:none;"></div>
+      </div>
+
+      <!-- End-of-Session Summary Card -->
+      <div class="card" id="solver-summary-card" style="display:none;margin-bottom:20px;">
+        <div class="card-title">Practice Session Complete!</div>
+        <div id="summary-content"></div>
+        <div style="margin-top:16px;display:flex;gap:10px;">
+          <button class="btn btn-primary" id="btn-new-session">Start Another Session</button>
+        </div>
+      </div>
+
+      <!-- Session History Card -->
+      <div class="card" id="session-history-card">
+        <div class="card-title">
+          <span>Practice Session History</span>
+          <button class="btn btn-outline btn-sm" id="btn-clear-history">Clear History</button>
+        </div>
+        <div class="card-sub">Tracks every completed practice session locally in your browser.</div>
+        <div id="session-history-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: WEAK-AREA CHEAT SHEETS ==================== -->
+    <section id="tab-cheatsheets" class="tab-panel">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1>High-Yield Cheat Sheets for Amy's Weak Areas</h1>
+          <p>Concise, exam-focused reference sheets targeting Plant A&amp;P, Animal A&amp;P, Ecology, and USABO Formulas/Graphs.</p>
+        </div>
+        <button class="btn btn-outline no-print" onclick="window.print()">🖨️ Print Cheat Sheets</button>
+      </div>
+
+      <div class="pill-tabs no-print">
+        <button class="pill-tab active" data-cheat="plant">🌿 Plant A&amp;P (50.0%)</button>
+        <button class="pill-tab" data-cheat="animal">🫀 Animal A&amp;P: Endocrine, Renal &amp; Dev (53.7%)</button>
+        <button class="pill-tab" data-cheat="ecology">🌍 Ecology &amp; Biomes (54.4%)</button>
+        <button class="pill-tab" data-cheat="formulas">📐 Formulas &amp; Graph Protocol (38.5–50%)</button>
+      </div>
+
+      <!-- CHEAT SHEET 1: PLANT A&P -->
+      <div id="cheat-plant" class="cheat-section active">
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-title">Water Potential &amp; Transport</div>
+            <div class="formula-card">
+              <div class="formula-eq">&Psi; = &Psi;<sub>s</sub> + &Psi;<sub>p</sub> &nbsp;&nbsp;|&nbsp;&nbsp; &Psi;<sub>s</sub> = &minus;iCRT</div>
+              <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">
+                <strong>i</strong> = ionization constant (NaCl = 2, sucrose = 1, CaCl<sub>2</sub> = 3) · <strong>C</strong> = molarity (mol/L) · <strong>R</strong> = 0.00831 L&middot;MPa/(mol&middot;K) or 0.0831 L&middot;bar/(mol&middot;K) · <strong>T</strong> = 273 + &deg;C.
+              </div>
+            </div>
+            <ul style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);">
+              <li>Water ALWAYS flows from <strong>higher (less negative) &Psi; &rarr; lower (more negative) &Psi;</strong>.</li>
+              <li><strong>Xylem (dead at maturity):</strong> Tracheids (all vascular plants) + Vessel elements (angiosperms). Driven by <strong>cohesion-tension</strong> (negative pressure).</li>
+              <li><strong>Phloem (living, no nucleus):</strong> Sieve-tube elements + Companion cells. Driven by <strong>pressure-flow</strong> (positive pressure, source &rarr; sink).</li>
+              <li><strong>Casparian strip (suberin in endodermis):</strong> Blocks apoplastic route &rarr; forces water/minerals through plasma membrane (symplastic) for selective filtering.</li>
+              <li><strong>Stomata opening:</strong> Blue light &rarr; H<sup>+</sup>-ATPase pumps H<sup>+</sup> out &rarr; K<sup>+</sup> enters guard cells &rarr; &Psi;<sub>s</sub> drops &rarr; water enters &rarr; turgid guard cells bow open (radial cellulose microfibrils!). <strong>ABA</strong> closes stomata via Ca<sup>2+</sup> &rarr; K<sup>+</sup> efflux.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title">C3 vs. C4 vs. CAM Photosynthesis</div>
+            <table class="data-table">
+              <thead><tr><th>Feature</th><th>C3</th><th>C4 (Corn, Sugarcane)</th><th>CAM (Cacti, Pineapple)</th></tr></thead>
+              <tbody>
+                <tr><td>Initial CO<sub>2</sub> Fixer</td><td>RuBisCO (mesophyll)</td><td>PEP carboxylase (mesophyll)</td><td>PEP carboxylase (night)</td></tr>
+                <tr><td>First Product</td><td>3-PGA (3C)</td><td>Oxaloacetate (4C) &rarr; Malate</td><td>Malate (stored in vacuole)</td></tr>
+                <tr><td>Calvin Cycle Site</td><td>Mesophyll</td><td>Bundle-sheath cells (spatial)</td><td>Same cell, daytime (temporal)</td></tr>
+                <tr><td>Photorespiration</td><td>High in hot/dry</td><td>Minimal (concentrates CO<sub>2</sub>)</td><td>Minimal (stomata closed day)</td></tr>
+                <tr><td>ATP Cost / CO<sub>2</sub></td><td>3 ATP, 2 NADPH</td><td>5 ATP, 2 NADPH</td><td>5.5–6 ATP, 2 NADPH</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-top:10px;">
+              <strong>Light Reactions:</strong> PSII (P680, splits H<sub>2</sub>O &rarr; O<sub>2</sub>) &rarr; Plastoquinone &rarr; Cytochrome b<sub>6</sub>f (pumps H<sup>+</sup> into thylakoid lumen, pH drops!) &rarr; Plastocyanin &rarr; PSI (P700) &rarr; Ferredoxin &rarr; NADP<sup>+</sup> reductase &rarr; NADPH. <em>Cyclic electron flow</em> (PSI only) makes extra ATP without NADPH or O<sub>2</sub>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title">The 6 Major Plant Hormones</div>
+            <table class="data-table">
+              <thead><tr><th>Hormone</th><th>Key Functions &amp; Classic USABO Traps</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Auxin (IAA)</strong></td><td>Cell elongation (acid growth hypothesis), phototropism (migrates to shaded side), apical dominance, lateral root initiation, polar transport (PIN proteins).</td></tr>
+                <tr><td><strong>Cytokinins</strong></td><td>Cell division, delays leaf senescence, releases lateral buds from apical dominance. <em>High auxin:cytokinin &rarr; roots; low &rarr; shoots!</em></td></tr>
+                <tr><td><strong>Gibberellins (GA)</strong></td><td>Stem elongation (bolting), breaks seed dormancy (induces <strong>&alpha;-amylase</strong> in aleurone layer!), fruit enlargement.</td></tr>
+                <tr><td><strong>Abscisic Acid (ABA)</strong></td><td>Stress hormone: closes stomata during drought, maintains seed dormancy (antagonizes GA).</td></tr>
+                <tr><td><strong>Ethylene (gas)</strong></td><td>Fruit ripening (positive feedback!), leaf abscission, <strong>triple response</strong> in dark seedlings (short thick stem, apical hook).</td></tr>
+                <tr><td><strong>Brassinosteroids</strong></td><td>Steroid-like: promotes cell elongation &amp; division, xylem differentiation, slows leaf abscission.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Plant Anatomy, Monocot vs. Dicot &amp; ABC Flower Model</div>
+            <table class="data-table" style="margin-bottom:12px;">
+              <thead><tr><th>Structure</th><th>Monocot</th><th>Eudicot</th></tr></thead>
+              <tbody>
+                <tr><td>Stem vascular bundles</td><td>Scattered</td><td>Arranged in a ring</td></tr>
+                <tr><td>Root xylem/phloem</td><td>Ring around central pith</td><td>Xylem star ("X") in center</td></tr>
+                <tr><td>Secondary growth</td><td>Rare (no vascular cambium)</td><td>Yes (vascular + cork cambium)</td></tr>
+                <tr><td>Leaf veins / Floral parts</td><td>Parallel / multiples of 3</td><td>Branched / multiples of 4 or 5</td></tr>
+              </tbody>
+            </table>
+            <div class="formula-card">
+              <div class="formula-eq">ABC Flower Model (Outer &rarr; Inner Whorls)</div>
+              <div style="font-size:0.86rem;margin-top:4px;">
+                Whorl 1 (<strong>Sepals</strong>) = <strong>A</strong> &nbsp;|&nbsp; Whorl 2 (<strong>Petals</strong>) = <strong>A + B</strong> &nbsp;|&nbsp; Whorl 3 (<strong>Stamens</strong>) = <strong>B + C</strong> &nbsp;|&nbsp; Whorl 4 (<strong>Carpels</strong>) = <strong>C</strong>.<br>
+                <em>Rule:</em> <strong>A and C mutually inhibit each other!</strong> Knock out A &rarr; C expands to all whorls (Carpel-Stamen-Stamen-Carpel). Knock out A &amp; B &rarr; all Carpels!
+              </div>
+            </div>
+            <p style="font-size:0.85rem;color:var(--text-muted);">
+              <strong>Secondary Growth:</strong> Vascular cambium produces <em>secondary xylem (wood) inward</em> and <em>secondary phloem outward</em>. <strong>Bark</strong> = everything outside vascular cambium (secondary phloem + periderm).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHEAT SHEET 2: ANIMAL A&P -->
+      <div id="cheat-animal" class="cheat-section">
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-title">Endocrine Axes &amp; Hormone Mechanisms</div>
+            <table class="data-table">
+              <thead><tr><th>Axis / Gland</th><th>Hormone &amp; Action</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Anterior Pituitary</strong><br>(FLAT PEG)</td><td><strong>FSH, LH, ACTH, TSH</strong> (tropic) · <strong>Prolactin, Endorphins, GH</strong> (direct). Controlled by hypothalamic releasing hormones via portal vessels.</td></tr>
+                <tr><td><strong>Posterior Pituitary</strong></td><td>Stores/releases <strong>ADH (vasopressin)</strong> (aquaporins in collecting duct) &amp; <strong>Oxytocin</strong> (uterine contraction, milk letdown — positive feedback).</td></tr>
+                <tr><td><strong>Adrenal Cortex</strong></td><td><strong>Cortisol</strong> (glucocorticoid, &uarr;blood glucose, stimulated by ACTH) · <strong>Aldosterone</strong> (mineralocorticoid, &uarr;Na<sup>+</sup> reabsorption &amp; K<sup>+</sup> secretion via RAAS).</td></tr>
+                <tr><td><strong>Adrenal Medulla</strong></td><td><strong>Epinephrine / Norepinephrine</strong> (sympathetic fight-or-flight, &beta;1-adrenergic &rarr; cAMP &rarr; &uarr;heart rate).</td></tr>
+                <tr><td><strong>Calcium Balance</strong></td><td><strong>PTH</strong> (&uarr;blood Ca<sup>2+</sup>: bone resorption, renal Ca<sup>2+</sup> retention, activates Vitamin D) vs. <strong>Calcitonin</strong> (&darr;blood Ca<sup>2+</sup>).</td></tr>
+                <tr><td><strong>Insect Metamorphosis</strong></td><td><strong>PTTH &rarr; Ecdysone</strong> triggers molting. High <strong>Juvenile Hormone (JH)</strong> = larva&rarr;larva; low JH = pupa; no JH = adult!</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-top:8px;">
+              <strong>Water-soluble</strong> (peptides, catecholamines): bind surface receptors &rarr; 2nd messengers (cAMP, IP<sub>3</sub>/Ca<sup>2+</sup>), fast. <strong>Lipid-soluble</strong> (steroids, thyroid T3/T4): cross membrane &rarr; intracellular receptor &rarr; transcription factor, slower/longer.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Renal Physiology &amp; Osmoregulation</div>
+            <ul style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);margin-bottom:10px;">
+              <li><strong>Proximal Tubule (PCT):</strong> Reabsorbs ~100% glucose &amp; amino acids, ~65% Na<sup>+</sup>/H<sub>2</sub>O, HCO<sub>3</sub><sup>&minus;</sup>; secretes H<sup>+</sup> and toxins.</li>
+              <li><strong>Descending Loop of Henle:</strong> Permeable to <strong>H<sub>2</sub>O only</strong> (aquaporins) &rarr; filtrate becomes hyperosmotic.</li>
+              <li><strong>Ascending Loop of Henle:</strong> Impermeable to H<sub>2</sub>O; pumps <strong>NaCl out</strong> (thin = passive, thick = active NKCC2) &rarr; dilutes filtrate &amp; builds medullary osmotic gradient!</li>
+              <li><strong>Distal Tubule &amp; Collecting Duct:</strong> Regulated by <strong>Aldosterone</strong> (Na<sup>+</sup> in, K<sup>+</sup> out) and <strong>ADH</strong> (inserts aquaporin-2 &rarr; concentrated urine).</li>
+              <li><strong>Nitrogenous Wastes:</strong> Ammonia (aquatic fish, toxic, cheap) &middot; Urea (mammals, amphibians, sharks) &middot; Uric acid (birds, reptiles, insects — paste, saves water, energetically costly).</li>
+            </ul>
+            <div class="formula-card">
+              <div class="formula-eq">GFR &amp; Fractional Excretion (Inulin)</div>
+              <div style="font-size:0.84rem;margin-top:4px;">
+                Inulin is freely filtered, neither reabsorbed nor secreted.<br>
+                <code>Filtered Load = GFR &times; [Plasma]</code> &nbsp;|&nbsp; <code>Excreted = Urine Vol &times; [Urine]</code><br>
+                <code>Fraction Excreted = Excreted / Filtered Load</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title">Digestion &amp; Muscle Physiology</div>
+            <table class="data-table" style="margin-bottom:10px;">
+              <thead><tr><th>Site</th><th>Enzymes / Secretions &amp; Regulation</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Mouth</strong></td><td>Salivary amylase (starch &rarr; maltose).</td></tr>
+                <tr><td><strong>Stomach</strong></td><td>Parietal cells: <strong>HCl + Intrinsic Factor</strong>. Chief cells: <strong>Pepsinogen</strong> (&rarr; pepsin at low pH). G cells: <strong>Gastrin</strong>.</td></tr>
+                <tr><td><strong>Duodenum / Pancreas</strong></td><td><strong>Secretin</strong> (triggered by acid &rarr; pancreas releases HCO<sub>3</sub><sup>&minus;</sup>). <strong>CCK</strong> (triggered by fats/aa &rarr; gallbladder bile + pancreatic enzymes: trypsinogen, chymotrypsinogen, lipase, amylase). Enteropeptidase activates trypsinogen!</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:0.86rem;color:var(--text-muted);">
+              <strong>Muscle Contraction:</strong> Ca<sup>2+</sup> binds <strong>troponin</strong> (skeletal/cardiac) &rarr; shifts tropomyosin &rarr; myosin binds actin. <strong>ATP binding</strong> detaches myosin from actin (no ATP = rigor mortis!). <em>Smooth muscle</em> uses <strong>calmodulin &rarr; MLCK</strong> (no troponin, no sarcomeres). <em>Cardiac muscle</em>: intercalated discs (gap junctions), mononucleated, central nucleus, ryanodine receptors (shared with skeletal!), plateau phase from L-type Ca<sup>2+</sup> channels.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Embryonic Development &amp; Neurobiology</div>
+            <ul style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);">
+              <li><strong>Germ Layers:</strong>
+                <ul>
+                  <li><strong>Ectoderm:</strong> Epidermis, nervous system (brain, spinal cord, neural crest &rarr; PNS, adrenal medulla, melanocytes, facial cartilage), lens/cornea.</li>
+                  <li><strong>Mesoderm:</strong> Muscle, bone, blood, heart, kidneys, gonads, dermis, notochord.</li>
+                  <li><strong>Endoderm:</strong> Lining of GI &amp; respiratory tracts, liver, pancreas, thyroid, bladder.</li>
+                </ul>
+              </li>
+              <li><strong>Amphibian Cortical Rotation:</strong> Sperm entry rotates cortex 30&deg; &rarr; forms <strong>gray crescent</strong> opposite sperm entry &rarr; establishes dorsal-ventral axis (Spemann organizer / dorsal lip of blastopore). UV light or nocodazole blocks microtubules &rarr; ventralized "belly piece" (no dorsal axis)!</li>
+              <li><strong>Action Potential:</strong> All-or-none (~100 mV amplitude does NOT decay along axon!). Voltage-gated Na<sup>+</sup> opens (depolarization) &rarr; Na<sup>+</sup> inactivates + K<sup>+</sup> opens (repolarization/undershoot). Myelination &rarr; saltatory conduction at Nodes of Ranvier (faster, lower capacitance).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHEAT SHEET 3: ECOLOGY -->
+      <div id="cheat-ecology" class="cheat-section">
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-title">Terrestrial Biomes Quick Reference</div>
+            <table class="data-table">
+              <thead><tr><th>Biome</th><th>Temp / Precip</th><th>Key Soil &amp; Flora Facts</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Tropical Rainforest</strong></td><td>Hot, highest rain (200–400 cm)</td><td><strong>Nutrient-poor acidic soil</strong> (fast decomposition &amp; leaching!); highest NPP &amp; biodiversity.</td></tr>
+                <tr><td><strong>Savanna</strong></td><td>Warm, seasonal rain</td><td>Grasses + scattered fire-adapted trees; frequent fires &amp; grazing mammals.</td></tr>
+                <tr><td><strong>Desert</strong></td><td>Low rain (&lt;30 cm)</td><td>CAM plants, deep roots, nocturnal animals; extreme day/night temp swings.</td></tr>
+                <tr><td><strong>Chaparral</strong></td><td>Mild wet winter, hot dry summer</td><td>Mediterranean climate; dense woody shrubs; fire-dependent seed germination.</td></tr>
+                <tr><td><strong>Temperate Broadleaf</strong></td><td>4 seasons, 70–200 cm rain</td><td>Deciduous trees, <strong>rich organic topsoil</strong>.</td></tr>
+                <tr><td><strong>Taiga / Boreal</strong></td><td>Cold, long winter</td><td>Largest terrestrial biome; conifers, acidic nutrient-poor soil.</td></tr>
+                <tr><td><strong>Tundra</strong></td><td>Very cold, low rain</td><td><strong>Permafrost</strong> restricts roots; lichens, mosses, sedges; slow decomposition.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Population &amp; Community Ecology</div>
+            <ul style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);">
+              <li><strong>Survivorship Curves:</strong>
+                <ul>
+                  <li><strong>Type I (Convex):</strong> High survival early, death in old age (humans, elephants; K-selected).</li>
+                  <li><strong>Type II (Linear):</strong> Constant mortality rate at all ages (squirrels, hydra, many birds).</li>
+                  <li><strong>Type III (Concave):</strong> Huge early mortality, survivors live long (oysters, broadcast-spawning fish, trees; r-selected).</li>
+                </ul>
+              </li>
+              <li><strong>Maximum Sustainable Yield (MSY):</strong> Occurs at <strong>N = K / 2</strong> (inflection point of logistic S-curve where dN/dt is maximized!).</li>
+              <li><strong>Inverted Biomass Pyramid:</strong> Can occur stably in <strong>aquatic ecosystems</strong> (phytoplankton have tiny standing biomass but extremely fast <strong>turnover rate</strong>!). Energy pyramids are NEVER inverted (~10% trophic transfer efficiency).</li>
+              <li><strong>Keystone Species vs. Functional Redundancy:</strong> Sea otters keep urchins down &rarr; kelp thrives (trophic cascade). When multiple species share the same role, ecosystem stays resilient (functional redundancy).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Nitrogen &amp; Carbon Biogeochemical Cycles (Classic USABO Favorites)</div>
+          <div class="grid grid-3" style="margin-top:10px;">
+            <div class="formula-card">
+              <div class="formula-eq">1. Nitrogen Fixation</div>
+              <div style="font-size:0.86rem;margin-top:4px;"><code>N<sub>2</sub> &rarr; NH<sub>3</sub> / NH<sub>4</sub><sup>+</sup></code><br>Enzyme: <strong>Nitrogenase</strong> (inhibited by O<sub>2</sub>! Protected by leghemoglobin in <em>Rhizobium</em> root nodules or heterocysts in cyanobacteria).</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-eq">2. Nitrification</div>
+              <div style="font-size:0.86rem;margin-top:4px;"><code>NH<sub>4</sub><sup>+</sup> &rarr; NO<sub>2</sub><sup>&minus;</sup> &rarr; NO<sub>3</sub><sup>&minus;</sup></code><br>Aerobic chemoautotrophic bacteria (<em>Nitrosomonas</em>, <em>Nitrobacter</em>). Plants absorb mostly NO<sub>3</sub><sup>&minus;</sup> and NH<sub>4</sub><sup>+</sup>.</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-eq">3. Denitrification</div>
+              <div style="font-size:0.86rem;margin-top:4px;"><code>NO<sub>3</sub><sup>&minus;</sup> &rarr; N<sub>2</sub></code><br><strong>Anaerobic</strong> bacteria (e.g., <em>Pseudomonas</em> in waterlogged soils) use nitrate as final electron acceptor, returning N<sub>2</sub> to atmosphere.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHEAT SHEET 4: FORMULAS & GRAPH PROTOCOL -->
+      <div id="cheat-formulas" class="cheat-section">
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-title">Must-Know USABO Quantitative Formulas</div>
+            <div class="formula-card">
+              <div class="formula-eq">Hardy-Weinberg: p + q = 1 &nbsp;|&nbsp; p&sup2; + 2pq + q&sup2; = 1</div>
+              <div style="font-size:0.84rem;">Allele freq from counts: <code>p = (2N<sub>AA</sub> + N<sub>Aa</sub>) / 2N</code>. Note: Observed freq &ne; HWE expected freq!</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-eq">Henderson-Hasselbalch: pH = pK<sub>a</sub> + log([A<sup>&minus;</sup>]/[HA])</div>
+              <div style="font-size:0.84rem;">At pH = pK<sub>a</sub>, 50% ionized. At pH = pK<sub>a</sub> + 1, 91% deprotonated (10:1). At pH = pK<sub>a</sub> &minus; 1, 91% protonated (1:10).</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-eq">Michaelis-Menten: v = V<sub>max</sub>[S] / (K<sub>m</sub> + [S])</div>
+              <div style="font-size:0.84rem;"><strong>Competitive inhibitor:</strong> &uarr;apparent K<sub>m</sub>, V<sub>max</sub> unchanged. <strong>Noncompetitive:</strong> K<sub>m</sub> unchanged, &darr;V<sub>max</sub>. <strong>Uncompetitive:</strong> &darr;K<sub>m</sub> and &darr;V<sub>max</sub> proportionally.</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-eq">Nernst: E<sub>ion</sub> = (61.5 / z) log([ion]<sub>out</sub> / [ion]<sub>in</sub>) mV</div>
+              <div style="font-size:0.84rem;">At 37&deg;C. For K<sup>+</sup> (z=+1, high inside): E<sub>K</sub> &approx; &minus;90 mV. For Na<sup>+</sup> (high outside): E<sub>Na</sub> &approx; +60 mV.</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-eq">Penetrance &amp; Linkage Mapping</div>
+              <div style="font-size:0.84rem;">Expected affected = <code>P(genotype) &times; penetrance</code>. 1% recombination = 1 cM. Map distances are additive for close genes!</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-eq">Hamilton's Rule: rB &gt; C &nbsp;|&nbsp; Logistic: dN/dt = rN(1 &minus; N/K)</div>
+              <div style="font-size:0.84rem;">Relatedness <em>r</em>: parent/child or full sib = 0.5, half-sib/grandparent = 0.25, first cousin = 0.125, haplodiploid sisters = 0.75.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Diagram, Gel &amp; Cladogram Decoding Playbook</div>
+            <p class="card-sub">Amy's accuracy on figure/graph questions is 38.5% vs. 62.1% on text. Use these 5 rapid checks:</p>
+            <ol style="padding-left:18px;font-size:0.9rem;color:var(--text-muted);display:flex;flex-direction:column;gap:10px;">
+              <li><strong>Logarithmic X-Axis Trap:</strong> Dose-response curves (e.g., Taxol/Colchicine) use log<sub>10</sub> concentration. EC<sub>50</sub> is at the inflection point, NOT halfway across a linear scale.</li>
+              <li><strong>Western Blot / SDS-PAGE:</strong> Smaller proteins run <em>farther down</em> (closer to anode +). Multiple bands or lower MW than expected = proteolysis or <strong>multi-subunit complex</strong> separated under denaturing/reducing (SDS + &beta;-ME) conditions!</li>
+              <li><strong>Enzyme Kinetics (Lineweaver-Burk 1/v vs 1/[S]):</strong> Y-intercept = <code>1/V<sub>max</sub></code>; X-intercept = <code>&minus;1/K<sub>m</sub></code>. Intersecting on Y-axis = competitive; intersecting on X-axis = noncompetitive; parallel lines = uncompetitive.</li>
+              <li><strong>Phylogenetic Trees:</strong> A <strong>monophyletic</strong> group (clade) = one common ancestor + <em>ALL</em> its descendants (one single scissor cut!). Paraphyletic = ancestor + some (not all) descendants. Polyphyletic = lacks the most recent common ancestor.</li>
+              <li><strong>Pedigrees:</strong> Skips generations = recessive. Affected father &rarr; 100% affected daughters &amp; 0% affected sons = X-linked dominant. Affected mother &rarr; 100% affected children = mitochondrial!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Enlarged exam figure" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
