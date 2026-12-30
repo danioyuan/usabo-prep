@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body class="picking-user">
   <!-- Full-screen User Landing Screen (shown BEFORE any user content) -->
@@ -74,8 +74,14 @@
 
       <div class="grid grid-2" style="margin-bottom: 20px;">
         <div class="card">
-          <div class="card-title">Score Trend by Year (2011–2019)</div>
-          <div class="card-sub">Out of 50 points. Notice the 2015–2018 dip (heavier experimental &amp; select-all format) and strong 2019 rebound (32/50).</div>
+          <div class="card-title">Score Trend by Year vs. Semifinalist Cutoff</div>
+          <div class="card-sub">Score out of 50 compared against each year's official USABO Open Exam Semifinalist cutoff.</div>
+          <div class="year-chart-legend">
+            <span><span class="legend-swatch" style="background:#059669;"></span>At/Above Cutoff</span>
+            <span><span class="legend-swatch" style="background:#d97706;"></span>Within 2 pts</span>
+            <span><span class="legend-swatch" style="background:#e11d48;"></span>Below Cutoff</span>
+            <span><span class="legend-cutoff-line"></span>Semifinal Cutoff</span>
+          </div>
           <div class="year-chart" id="year-chart"></div>
         </div>
 
@@ -633,6 +639,6 @@
     <img id="lightbox-img" src="" alt="Enlarged exam figure" />
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

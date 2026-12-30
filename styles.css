@@ -243,12 +243,40 @@ code, .mono {
 }
 
 /* Year chart */
+.year-chart-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.legend-cutoff-line {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  border-top: 2.5px dashed #0f172a;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
 .year-chart {
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  height: 210px;
-  padding-top: 24px;
+  height: 220px;
+  padding-top: 26px;
   border-bottom: 1px solid var(--border);
   position: relative;
 }
@@ -262,27 +290,68 @@ code, .mono {
   justify-content: flex-end;
 }
 
+.year-bar-stage {
+  position: relative;
+  width: 100%;
+  max-width: 48px;
+  height: 165px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .year-bar-val {
   font-size: 0.76rem;
   font-weight: 700;
   margin-bottom: 4px;
   color: var(--text);
+  z-index: 2;
 }
 
 .year-bar {
   width: 100%;
-  max-width: 44px;
+  max-width: 42px;
   border-radius: 6px 6px 0 0;
   transition: opacity 0.15s;
 }
 
 .year-bar:hover { opacity: 0.85; }
 
+.year-cutoff-marker {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  border-top: 2.5px dashed #0f172a;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.year-cutoff-tag {
+  position: absolute;
+  right: 0;
+  top: -15px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  padding: 0 3px;
+  border-radius: 3px;
+  border: 1px solid #cbd5e1;
+  line-height: 1.25;
+}
+
 .year-bar-label {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-muted);
   margin-top: 8px;
+}
+
+.year-cutoff-sub {
+  font-size: 0.68rem;
+  color: var(--text-light);
+  font-weight: 500;
 }
 
 /* Heatmap */

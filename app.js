@@ -4,6 +4,24 @@ let QUESTIONS = [];
 let AMY_ANALYSIS = null;
 
 const AMY_WORKED_YEARS = [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019];
+// Official USABO Open Exam Semifinalist Cutoffs (out of 50)
+const USABO_CUTOFFS = {
+  2011: 29.0,
+  2012: 24.0,
+  2013: 28.5,
+  2014: 28.5,
+  2015: 22.5,
+  2016: 23.88,
+  2017: 24.21,
+  2018: 21.0,
+  2019: 25.0,
+  2020: 19.0,
+  2021: 24.0,
+  2022: 24.0,
+  2023: 24.0,
+  2024: 23.0,
+  2025: 28.0,
+};
 const TOPIC_WEIGHTS = {
   'Animal Anatomy & Physiology': 25,
   'Cell Biology': 20,
@@ -358,17 +376,36 @@ function renderAnalysis() {
     </div>
   `;
 
-  // Year chart
+  // Year chart with official Semifinalist cutoff markers
   const yc = document.getElementById('year-chart');
+  const MAX_H = 165;
   yc.innerHTML = Object.entries(data.by_year).sort((a, b) => Number(a[0]) - Number(b[0])).map(([yr, d]) => {
-    const ratio = currentUser.isAmy ? (d.score / 50) : (d.pct / 100);
-    const h = Math.max(8, Math.round(ratio * 165));
-    const col = d.pct >= 60 ? '#059669' : d.pct >= 48 ? '#d97706' : '#e11d48';
+    const yrNum = Number(yr);
+    const cutoff = USABO_CUTOFFS[yrNum] ?? null;
+    const scaledScore = currentUser.isAmy ? d.score : Math.round((d.pct / 100) * 500) / 10;
+    const barH = Math.max(8, Math.round((scaledScore / 50) * MAX_H));
+    let col = '#0d9488';
+    if (cutoff !== null) {
+      if (scaledScore >= cutoff) col = '#059669';
+      else if (scaledScore >= cutoff - 2) col = '#d97706';
+      else col = '#e11d48';
+    } else {
+      col = d.pct >= 60 ? '#059669' : d.pct >= 48 ? '#d97706' : '#e11d48';
+    }
+    const cutoffBottom = cutoff !== null ? Math.round((cutoff / 50) * MAX_H) : null;
+    const delta = cutoff !== null ? (scaledScore - cutoff) : null;
+    const deltaStr = delta !== null ? `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} vs cutoff` : '';
+    const tooltip = `${yr}: ${currentUser.isAmy ? `${d.score}/50` : `${d.score}/${d.total} (${d.pct}%, ~${scaledScore}/50)`}${cutoff !== null ? ` | Semifinal Cutoff: ${cutoff} (${deltaStr})` : ''}`;
+
     return `
-      <div class="year-bar-wrap" title="${yr}: ${d.score}/${d.total} (${d.pct}%)">
-        <div class="year-bar-val">${currentUser.isAmy ? d.score : `${d.pct}%`}</div>
-        <div class="year-bar" style="height:${h}px;background:${col};"></div>
+      <div class="year-bar-wrap" title="${tooltip}">
+        <div class="year-bar-stage">
+          <div class="year-bar-val">${currentUser.isAmy ? d.score : `${d.pct}%`}</div>
+          <div class="year-bar" style="height:${barH}px;background:${col};"></div>
+          ${cutoffBottom !== null ? `<div class="year-cutoff-marker" style="bottom:${cutoffBottom}px;"></div>` : ''}
+        </div>
         <div class="year-bar-label">${yr}</div>
+        <div class="year-cutoff-sub">${cutoff !== null ? `cut ${cutoff}` : '&nbsp;'}</div>
       </div>
     `;
   }).join('');
