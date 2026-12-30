@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amy's USABO Prep Hub — Analysis, Study Guide, Problem Solver &amp; Cheat Sheets</title>
+  <title>USABO Prep Hub — Analysis, Study Guide, Problem Solver &amp; Cheat Sheets</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
     <div class="topbar-inner">
       <a href="#analysis" class="brand" data-tab="analysis">
         <span class="brand-icon">🧬</span>
-        <span>Amy's USABO Hub</span>
+        <span>USABO Prep Hub</span>
       </a>
       <nav class="nav-tabs" role="tablist">
         <button class="nav-tab active" data-tab="analysis">1. Performance Analysis</button>
@@ -22,6 +22,11 @@
         <button class="nav-tab" data-tab="solver">3. Problem Solver</button>
         <button class="nav-tab" data-tab="cheatsheets">4. Cheat Sheets</button>
       </nav>
+      <button class="user-pill-btn" id="btn-switch-user" title="Switch or create user">
+        <span id="nav-user-dot" style="width:8px;height:8px;border-radius:999px;background:var(--emerald);display:inline-block;"></span>
+        <span id="nav-user-name">Amy</span>
+        <span style="color:var(--text-light);font-size:0.75rem;">▾</span>
+      </button>
     </div>
   </header>
 
@@ -29,13 +34,22 @@
     <!-- ==================== TAB 1: PERFORMANCE ANALYSIS ==================== -->
     <section id="tab-analysis" class="tab-panel active">
       <div class="page-header">
-        <h1>Amy's USABO Open Exam Performance Analysis</h1>
-        <p>Comprehensive diagnostic across 9 completed USABO Open Exams (2011–2019, 449 scored questions).</p>
+        <h1 id="analysis-heading">USABO Open Exam Performance Analysis</h1>
+        <p id="analysis-subheading">Comprehensive diagnostic across completed USABO Open Exams.</p>
       </div>
 
+      <div id="analysis-empty-state" class="card" style="display:none;text-align:center;padding:42px 24px;">
+        <h2 style="margin-bottom:8px;">No Practice History Yet</h2>
+        <p style="color:var(--text-muted);max-width:520px;margin:0 auto 18px;">
+          Welcome, <strong id="empty-user-name"></strong>! Complete a practice session in the Problem Solver to automatically generate your personal topic breakdown, strengths, weak areas, and score trends.
+        </p>
+        <button class="btn btn-primary" onclick="switchTab('solver')">Go to Problem Solver &rarr;</button>
+      </div>
+
+      <div id="analysis-main-content">
       <div class="grid grid-4" style="margin-bottom: 20px;" id="kpi-grid"></div>
 
-      <div class="callout">
+      <div class="callout" id="analysis-callout">
         <strong>Key Diagnostic Takeaway:</strong> Amy averages <strong>27.8 / 50 (55.6%)</strong>—already competitive with historic USABO Semifinalist cutoffs on easier years (2011, 2013, 2014, 2019), but her score drops sharply when exams emphasize <strong>diagrams/graphs (38.5%)</strong>, <strong>quantitative calculations (50.0%)</strong>, <strong>Plant Anatomy &amp; Physiology (50.0%)</strong>, and <strong>Animal A&amp;P (53.7%, which is 25% of the entire exam)</strong>. Closing those gaps is the fastest path to a consistent <strong>38–42+/50</strong>.
       </div>
 
@@ -67,9 +81,9 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="heatmap-card">
         <div class="card-title">
-          <span>Per-Question Record Heatmap (2011–2019)</span>
+          <span>Per-Question Record Heatmap</span>
           <span style="font-size:0.78rem;font-weight:500;color:var(--text-muted);display:flex;gap:10px;align-items:center;">
             <span><span class="hm-cell hm-1" style="display:inline-block;vertical-align:middle;"></span> Correct</span>
             <span><span class="hm-cell hm-partial" style="display:inline-block;vertical-align:middle;"></span> Partial</span>
@@ -78,6 +92,7 @@
         </div>
         <div class="card-sub">Click any question square to open and practice that exact problem in the Problem Solver.</div>
         <div class="heatmap-wrap" id="heatmap-container"></div>
+      </div>
       </div>
     </section>
 
@@ -206,9 +221,10 @@
 
         <div style="margin-top:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:0.88rem;color:var(--text-muted);">Select Exam Years:</strong>
-            <div style="display:flex;gap:6px;">
+            <strong style="font-size:0.88rem;color:var(--text-muted);">Select Exam Years (2003–2024):</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" id="btn-years-amy">Amy's Worked Years (2011–2019)</button>
+              <button class="btn btn-outline btn-sm" id="btn-years-recent">Recent (2020–2024)</button>
               <button class="btn btn-outline btn-sm" id="btn-years-all">Select All</button>
               <button class="btn btn-outline btn-sm" id="btn-years-none">Clear</button>
             </div>
@@ -219,20 +235,25 @@
         <div class="filter-row">
           <label class="checkbox-label">
             <input type="checkbox" id="chk-wrong-only" checked />
-            Only select problems Amy got wrong before
+            <span id="lbl-wrong-only">Only select problems Amy got wrong before</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-randomize" checked />
+            Randomize problem order
           </label>
 
           <div style="display:flex;align-items:center;gap:8px;">
             <label for="sel-topic" style="font-size:0.88rem;font-weight:600;color:var(--text-muted);">Topic:</label>
             <select id="sel-topic" class="input-select">
               <option value="ALL">All Topics</option>
-              <option value="Plant Anatomy & Physiology">Plant Anatomy &amp; Physiology (Amy: 50.0%)</option>
-              <option value="Animal Anatomy & Physiology">Animal Anatomy &amp; Physiology (Amy: 53.7%)</option>
-              <option value="Ecology">Ecology (Amy: 54.4%)</option>
-              <option value="Ethology">Ethology (Amy: 56.5%)</option>
-              <option value="Cell Biology">Cell Biology (Amy: 56.7%)</option>
-              <option value="Genetics & Evolution">Genetics &amp; Evolution (Amy: 60.6%)</option>
-              <option value="Biosystematics">Biosystematics (Amy: 61.1%)</option>
+              <option value="Plant Anatomy & Physiology">Plant Anatomy &amp; Physiology</option>
+              <option value="Animal Anatomy & Physiology">Animal Anatomy &amp; Physiology</option>
+              <option value="Ecology">Ecology</option>
+              <option value="Ethology">Ethology</option>
+              <option value="Cell Biology">Cell Biology</option>
+              <option value="Genetics & Evolution">Genetics &amp; Evolution</option>
+              <option value="Biosystematics">Biosystematics</option>
             </select>
           </div>
 
@@ -244,12 +265,13 @@
               <option value="15">15</option>
               <option value="20">20</option>
               <option value="30">30</option>
+              <option value="50">50 (Full Exam)</option>
               <option value="999">All Matching</option>
             </select>
           </div>
 
           <button class="btn btn-primary" id="btn-start-session" style="margin-left:auto;">
-            Start Random Practice Session &rarr;
+            Start Practice Session &rarr;
           </button>
         </div>
       </div>
@@ -580,6 +602,23 @@
       </div>
     </section>
   </main>
+
+  <div class="user-overlay open" id="user-overlay">
+    <div class="user-modal">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <span class="brand-icon">🧬</span>
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:800;line-height:1.2;">Who's practicing today?</h2>
+          <p style="font-size:0.86rem;color:var(--text-muted);">Choose an existing profile or create a new user. Each user's practice history stays separate.</p>
+        </div>
+      </div>
+      <div class="user-list" id="user-picker-list"></div>
+      <form class="new-user-form" id="new-user-form">
+        <input type="text" class="text-input" id="new-user-input" placeholder="Create new user (e.g., Chensong)..." maxlength="32" required />
+        <button type="submit" class="btn btn-primary">Create</button>
+      </form>
+    </div>
+  </div>
 
   <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
     <img id="lightbox-img" src="" alt="Enlarged exam figure" />

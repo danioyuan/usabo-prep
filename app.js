@@ -1,7 +1,7 @@
-// Amy's USABO Prep Hub — Main Application Script
+// USABO Prep Hub — Multi-User Application Script (2003–2024)
 
 let QUESTIONS = [];
-let ANALYSIS = null;
+let AMY_ANALYSIS = null;
 
 const AMY_WORKED_YEARS = [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019];
 const TOPIC_WEIGHTS = {
@@ -21,18 +21,172 @@ const STUDY_PLAN = [
   { id: 'w4', week: 'Week 4', text: 'Animal A&P Part 2: Digestive enzymes/hormones (secretin, CCK, gastrin), skeletal vs cardiac vs smooth muscle contraction, and amphibian/mammalian embryonic development.' },
   { id: 'w5', week: 'Week 5', text: 'Animal A&P Part 3: Renal countercurrent multiplier, GFR/inulin calculations, cardiovascular pressure/flow graphs, Bohr shift, and action potential/myelin neurobiology.' },
   { id: 'w6', week: 'Week 6', text: 'Ecology & Biomes: Terrestrial biomes table, survivorship curves (Type I/II/III), MSY (K/2), inverted aquatic biomass pyramids, and N2 fixation / nitrification / denitrification.' },
-  { id: 'w7', week: 'Week 7', text: 'Figure, Graph & Formula Intensive: Drill all missed Diagram/Graph questions (38.5% → 75%+) and Quantitative problems (50.0% → 80%+) using the 4-Step Figure Protocol.' },
-  { id: 'w8', week: 'Week 8', text: 'Timed Full-Length Mocks: Take untouched 2020–2024 USABO Open Exams under strict 50-minute timing (2-pass strategy), then review every miss in the Problem Solver.' },
+  { id: 'w7', week: 'Week 7', text: 'Figure, Graph & Formula Intensive: Drill all missed Diagram/Graph questions and Quantitative problems using the 4-Step Figure Protocol.' },
+  { id: 'w8', week: 'Week 8', text: 'Timed Full-Length Mocks: Take untouched recent USABO Open Exams (2020–2024) in order (uncheck Randomize, 50 questions) under strict 50-minute timing.' },
 ];
 
-// Session state
+// ==================== MULTI-USER STATE & STORAGE ====================
+const USERS_KEY = 'usabo_users_v1';
+let currentUser = null;
+
+function getUsers() {
+  let users = [];
+  try { users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch {}
+  if (!users.some(u => u.id === 'amy')) {
+    users.unshift({ id: 'amy', name: 'Amy', isAmy: true, createdAt: '2026-01-01T00:00:00Z' });
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+  // Migrate legacy single-user Amy history if present
+  const legacyHist = localStorage.getItem('usabo_session_history');
+  if (legacyHist && !localStorage.getItem('usabo_user_amy_history')) {
+    localStorage.setItem('usabo_user_amy_history', legacyHist);
+  }
+  const legacyChk = localStorage.getItem('usabo_study_checklist');
+  if (legacyChk && !localStorage.getItem('usabo_user_amy_checklist')) {
+    localStorage.setItem('usabo_user_amy_checklist', legacyChk);
+  }
+  return users;
+}
+
+function saveUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function getUserHistory(userId) {
+  try { return JSON.parse(localStorage.getItem(`usabo_user_${userId}_history`) || '[]'); }
+  catch { return []; }
+}
+
+function saveUserHistory(userId, hist) {
+  localStorage.setItem(`usabo_user_${userId}_history`, JSON.stringify(hist.slice(0, 100)));
+}
+
+// Per-problem record map: { "2019-14": { score: 0|1, attempts: N, lastDate: iso } }
+function getUserRecords(userId) {
+  try { return JSON.parse(localStorage.getItem(`usabo_user_${userId}_records`) || '{}'); }
+  catch { return {}; }
+}
+
+function saveUserRecords(userId, rec) {
+  localStorage.setItem(`usabo_user_${userId}_records`, JSON.stringify(rec));
+}
+
+function getUserChecklist(userId) {
+  try { return JSON.parse(localStorage.getItem(`usabo_user_${userId}_checklist`) || '{}'); }
+  catch { return {}; }
+}
+
+function saveUserChecklist(userId, chk) {
+  localStorage.setItem(`usabo_user_${userId}_checklist`, JSON.stringify(chk));
+}
+
+// Get effective score for a question for the current user (null if never attempted)
+function getEffectiveScore(q, user = currentUser) {
+  if (!user) return null;
+  const recs = getUserRecords(user.id);
+  if (recs[q.id] !== undefined) return recs[q.id].score;
+  if (user.isAmy && q.amy_score !== null && q.amy_score !== undefined) return q.amy_score;
+  return null;
+}
+
+// Check if question was EVER missed by the user (historical CSV for Amy OR online practice records)
+function wasPreviouslyWrong(q, user = currentUser) {
+  if (!user) return false;
+  const recs = getUserRecords(user.id);
+  if (user.isAmy && q.amy_score !== null && q.amy_score !== undefined && q.amy_score < 1.0) {
+    return true;
+  }
+  if (recs[q.id] && recs[q.id].score < 1.0) return true;
+  return false;
+}
+
+function renderUserPicker() {
+  const users = getUsers();
+  const list = document.getElementById('user-picker-list');
+  list.innerHTML = users.map(u => {
+    const hist = getUserHistory(u.id);
+    const recs = getUserRecords(u.id);
+    const practicedCount = Object.keys(recs).length;
+    const sub = u.isAmy
+      ? `9 historical exams (2011–2019) · ${hist.length} online session${hist.length === 1 ? '' : 's'}`
+      : hist.length > 0
+        ? `${hist.length} online session${hist.length === 1 ? '' : 's'} · ${practicedCount} problem${practicedCount === 1 ? '' : 's'} practiced`
+        : 'New profile · No practice history yet';
+    return `
+      <button class="user-card-btn" onclick="selectUser('${u.id}')">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="user-avatar">${escapeHtml(u.name.charAt(0).toUpperCase())}</span>
+          <div>
+            <div style="font-weight:700;font-size:1rem;">${escapeHtml(u.name)}</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);">${sub}</div>
+          </div>
+        </div>
+        <span style="color:var(--primary);font-weight:700;">Select &rarr;</span>
+      </button>
+    `;
+  }).join('');
+}
+
+window.selectUser = function(userId) {
+  const users = getUsers();
+  const found = users.find(u => u.id === userId) || users[0];
+  currentUser = found;
+  document.getElementById('nav-user-name').textContent = found.name;
+  document.getElementById('user-overlay').classList.remove('open');
+
+  // Reset active session if switching users
+  session.active = false;
+  document.getElementById('solver-active-card').style.display = 'none';
+  document.getElementById('solver-summary-card').style.display = 'none';
+  document.getElementById('solver-setup-card').style.display = 'block';
+
+  applyUserDefaults();
+  renderAnalysis();
+  renderStudyChecklist();
+  renderSessionHistory();
+  updatePoolCount();
+};
+
+function applyUserDefaults() {
+  const isAmy = currentUser && currentUser.isAmy;
+  const wrongChk = document.getElementById('chk-wrong-only');
+  const randChk = document.getElementById('chk-randomize');
+  const lblWrong = document.getElementById('lbl-wrong-only');
+  const btnAmyYears = document.getElementById('btn-years-amy');
+
+  lblWrong.textContent = isAmy
+    ? 'Only select problems Amy got wrong before'
+    : `Only select problems ${currentUser.name} got wrong before`;
+  btnAmyYears.style.display = isAmy ? 'inline-flex' : 'none';
+
+  // Default year selection: Amy -> 2011-2019 + wrong only + randomized; Others -> 2024 (or all) + wrong only OFF
+  const chips = document.querySelectorAll('#year-chips input');
+  if (isAmy) {
+    chips.forEach(inp => {
+      const ok = AMY_WORKED_YEARS.includes(Number(inp.value));
+      inp.checked = ok;
+      inp.closest('.year-chip').classList.toggle('checked', ok);
+    });
+    wrongChk.checked = true;
+    randChk.checked = true;
+  } else {
+    chips.forEach(inp => {
+      inp.checked = true;
+      inp.closest('.year-chip').classList.add('checked');
+    });
+    wrongChk.checked = false;
+    randChk.checked = true;
+  }
+}
+
+// ==================== SESSION STATE ====================
 let session = {
   active: false,
   questions: [],
   idx: 0,
   selected: new Set(),
   checked: false,
-  results: [], // { q, chosen, correct }
+  results: [],
   meta: null,
 };
 
@@ -43,6 +197,7 @@ function switchTab(tabId) {
   window.location.hash = tabId;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+window.switchTab = switchTab;
 
 document.querySelectorAll('[data-tab]').forEach(el => {
   el.addEventListener('click', e => {
@@ -51,7 +206,6 @@ document.querySelectorAll('[data-tab]').forEach(el => {
   });
 });
 
-// Cheat sheet sub-tabs
 document.querySelectorAll('.pill-tab[data-cheat]').forEach(btn => {
   btn.addEventListener('click', () => {
     const id = btn.dataset.cheat;
@@ -60,7 +214,6 @@ document.querySelectorAll('.pill-tab[data-cheat]').forEach(btn => {
   });
 });
 
-// Color helpers
 function pctColor(pct) {
   if (pct >= 62) return '#059669';
   if (pct >= 55) return '#0d9488';
@@ -68,40 +221,119 @@ function pctColor(pct) {
   return '#e11d48';
 }
 
-// ==================== RENDER ANALYSIS ====================
+// ==================== DYNAMIC ANALYSIS PER USER ====================
+function computeDynamicAnalysis(user) {
+  if (user.isAmy) return AMY_ANALYSIS;
+
+  const recs = getUserRecords(user.id);
+  const attempted = QUESTIONS.filter(q => recs[q.id] !== undefined);
+  if (attempted.length === 0) return null;
+
+  const by_year = {}, by_topic = {}, by_subtopic = {}, by_qtype = {};
+  let totalScore = 0, totalWrong = 0;
+
+  attempted.forEach(q => {
+    const s = recs[q.id].score;
+    totalScore += s;
+    if (s < 1) totalWrong++;
+
+    for (const [map, key] of [
+      [by_year, String(q.year)],
+      [by_topic, q.topic],
+      [by_subtopic, q.subtopic],
+      [by_qtype, q.qtype],
+    ]) {
+      if (!map[key]) map[key] = { score: 0, total: 0, wrong: 0, topic: q.topic };
+      map[key].score += s;
+      map[key].total += 1;
+      if (s < 1) map[key].wrong += 1;
+    }
+  });
+
+  const finalize = (obj) => {
+    const out = {};
+    Object.entries(obj).forEach(([k, v]) => {
+      out[k] = { ...v, score: Math.round(v.score * 100) / 100, pct: Math.round((v.score / v.total) * 1000) / 10 };
+    });
+    return out;
+  };
+
+  return {
+    overall: {
+      total_score: Math.round(totalScore * 100) / 100,
+      total_questions: attempted.length,
+      accuracy_pct: Math.round((totalScore / attempted.length) * 1000) / 10,
+      total_wrong_or_partial: totalWrong,
+      avg_exam_score: Math.round((totalScore / attempted.length) * 500) / 10,
+    },
+    by_year: finalize(by_year),
+    by_topic: Object.fromEntries(Object.entries(finalize(by_topic)).sort((a, b) => a[1].pct - b[1].pct)),
+    by_subtopic: Object.fromEntries(Object.entries(finalize(by_subtopic)).sort((a, b) => a[1].pct - b[1].pct)),
+    by_qtype: Object.fromEntries(Object.entries(finalize(by_qtype)).sort((a, b) => a[1].pct - b[1].pct)),
+  };
+}
+
 function renderAnalysis() {
-  const o = ANALYSIS.overall;
+  if (!currentUser) return;
+  const heading = document.getElementById('analysis-heading');
+  const sub = document.getElementById('analysis-subheading');
+  const empty = document.getElementById('analysis-empty-state');
+  const main = document.getElementById('analysis-main-content');
+  const callout = document.getElementById('analysis-callout');
+
+  heading.textContent = `${currentUser.name}'s USABO Open Exam Performance Analysis`;
+
+  const data = computeDynamicAnalysis(currentUser);
+  if (!data) {
+    sub.textContent = 'No practice records yet for this profile.';
+    document.getElementById('empty-user-name').textContent = currentUser.name;
+    empty.style.display = 'block';
+    main.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  main.style.display = 'block';
+
+  const o = data.overall;
+  sub.textContent = currentUser.isAmy
+    ? 'Comprehensive diagnostic across Amy’s 9 completed USABO Open Exams (2011–2019, 449 scored questions).'
+    : `Live diagnostic computed from ${currentUser.name}'s ${o.total_questions} practiced USABO questions.`;
+
+  callout.style.display = currentUser.isAmy ? 'block' : 'none';
+
   document.getElementById('kpi-grid').innerHTML = `
     <div class="card">
       <div class="kpi-label">Overall Accuracy</div>
       <div class="kpi-value" style="color:var(--primary);">${o.accuracy_pct}%</div>
-      <div class="kpi-detail">${o.total_score} / ${o.total_questions} pts across 9 exams</div>
+      <div class="kpi-detail">${o.total_score} / ${o.total_questions} pts</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Average Exam Score</div>
+      <div class="kpi-label">${currentUser.isAmy ? 'Average Exam Score' : 'Projected Exam Score'}</div>
       <div class="kpi-value">${o.avg_exam_score} <span style="font-size:1rem;color:var(--text-light);">/ 50</span></div>
-      <div class="kpi-detail">Best: 2014 (33.75) · Lowest: 2017 (17)</div>
+      <div class="kpi-detail">${currentUser.isAmy ? 'Best: 2014 (33.75) · Lowest: 2017 (17)' : 'Scaled to 50-question exam'}</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Top Priority Weak Areas</div>
-      <div class="kpi-value" style="font-size:1.35rem;color:var(--rose);">Plants &amp; Animals</div>
-      <div class="kpi-detail">Plant A&amp;P 50.0% · Animal A&amp;P 53.7% (25% wt)</div>
+      <div class="kpi-label">Top Priority Weak Area</div>
+      <div class="kpi-value" style="font-size:1.25rem;color:var(--rose);">${Object.keys(data.by_topic)[0] || '—'}</div>
+      <div class="kpi-detail">${Object.values(data.by_topic)[0] ? `${Object.values(data.by_topic)[0].pct}% accuracy` : ''}</div>
     </div>
     <div class="card">
       <div class="kpi-label">Missed Questions to Drill</div>
       <div class="kpi-value" style="color:var(--amber);">${o.total_wrong_or_partial}</div>
-      <div class="kpi-detail">Pre-loaded by default in Problem Solver</div>
+      <div class="kpi-detail">Available via "Wrong Only" filter</div>
     </div>
   `;
 
   // Year chart
   const yc = document.getElementById('year-chart');
-  yc.innerHTML = Object.entries(ANALYSIS.by_year).map(([yr, d]) => {
-    const h = Math.round((d.score / 50) * 165);
-    const col = d.score >= 30 ? '#059669' : d.score >= 24 ? '#d97706' : '#e11d48';
+  yc.innerHTML = Object.entries(data.by_year).sort((a, b) => Number(a[0]) - Number(b[0])).map(([yr, d]) => {
+    const ratio = currentUser.isAmy ? (d.score / 50) : (d.pct / 100);
+    const h = Math.max(8, Math.round(ratio * 165));
+    const col = d.pct >= 60 ? '#059669' : d.pct >= 48 ? '#d97706' : '#e11d48';
     return `
-      <div class="year-bar-wrap" title="${yr}: ${d.score}/50 (${d.pct}%)">
-        <div class="year-bar-val">${d.score}</div>
+      <div class="year-bar-wrap" title="${yr}: ${d.score}/${d.total} (${d.pct}%)">
+        <div class="year-bar-val">${currentUser.isAmy ? d.score : `${d.pct}%`}</div>
         <div class="year-bar" style="height:${h}px;background:${col};"></div>
         <div class="year-bar-label">${yr}</div>
       </div>
@@ -109,8 +341,7 @@ function renderAnalysis() {
   }).join('');
 
   // Topic bars
-  const tb = document.getElementById('topic-bars');
-  tb.innerHTML = Object.entries(ANALYSIS.by_topic).map(([topic, d]) => {
+  document.getElementById('topic-bars').innerHTML = Object.entries(data.by_topic).map(([topic, d]) => {
     const wt = TOPIC_WEIGHTS[topic] || 0;
     return `
       <div class="bar-row">
@@ -125,9 +356,8 @@ function renderAnalysis() {
     `;
   }).join('');
 
-  // Question type bars
-  const qb = document.getElementById('qtype-bars');
-  qb.innerHTML = Object.entries(ANALYSIS.by_qtype).map(([qt, d]) => `
+  // Qtype bars
+  document.getElementById('qtype-bars').innerHTML = Object.entries(data.by_qtype).map(([qt, d]) => `
     <div class="bar-row">
       <div class="bar-meta">
         <span><strong>${qt}</strong></span>
@@ -139,25 +369,26 @@ function renderAnalysis() {
     </div>
   `).join('');
 
-  // Subtopic highlights (min 8 qs, excluding "General ...")
-  const subs = Object.entries(ANALYSIS.by_subtopic)
-    .filter(([k, v]) => v.total >= 8 && !k.startsWith('General '))
+  // Subtopic highlights
+  const minSub = currentUser.isAmy ? 8 : 1;
+  const subs = Object.entries(data.by_subtopic)
+    .filter(([k, v]) => v.total >= minSub && (!currentUser.isAmy || !k.startsWith('General ')))
     .sort((a, b) => a[1].pct - b[1].pct);
   const weakest = subs.slice(0, 6);
   const strongest = subs.slice(-5).reverse();
 
   document.getElementById('subtopic-highlights').innerHTML = `
     <div style="margin-bottom:14px;">
-      <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--rose);margin-bottom:6px;">Weakest Subtopics (Focus Here First)</div>
+      <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--rose);margin-bottom:6px;">Weakest Subtopics</div>
       ${weakest.map(([name, d]) => `
         <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.88rem;">
-          <span>${name} <span style="color:var(--text-light);font-size:0.78rem;">(${d.topic.split(' ')[0]})</span></span>
+          <span>${name}</span>
           <strong style="color:var(--rose);">${d.pct}% (${d.score}/${d.total})</strong>
         </div>
       `).join('')}
     </div>
     <div>
-      <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--emerald);margin-bottom:6px;">Strongest Subtopics (Keep Sharp)</div>
+      <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--emerald);margin-bottom:6px;">Strongest Subtopics</div>
       ${strongest.map(([name, d]) => `
         <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.88rem;">
           <span>${name}</span>
@@ -167,22 +398,23 @@ function renderAnalysis() {
     </div>
   `;
 
-  // Heatmap
+  // Heatmap (years that this user has attempted)
   const qMap = {};
   QUESTIONS.forEach(q => { qMap[`${q.year}-${q.number}`] = q; });
+  const hmYears = Object.keys(data.by_year).map(Number).sort((a, b) => a - b);
   let html = '<table class="heatmap-table"><thead><tr><th>Year</th>';
   for (let i = 1; i <= 50; i++) html += `<th>${i}</th>`;
   html += '</tr></thead><tbody>';
-  AMY_WORKED_YEARS.forEach(yr => {
+  hmYears.forEach(yr => {
     html += `<tr><th style="text-align:left;padding-right:8px;">${yr}</th>`;
     for (let i = 1; i <= 50; i++) {
       const q = qMap[`${yr}-${i}`];
-      const s = q ? q.amy_score : null;
+      const s = q ? getEffectiveScore(q) : null;
       let cls = 'hm-na', title = `${yr} Q#${i}`;
-      if (s === 1) { cls = 'hm-1'; title += ' — Correct (1)'; }
+      if (s === 1) { cls = 'hm-1'; title += ' — Correct'; }
       else if (s !== null && s > 0) { cls = 'hm-partial'; title += ` — Partial (${s})`; }
-      else if (s === 0) { cls = 'hm-0'; title += ' — Missed (0)'; }
-      else { title += ' — Discarded/N/A'; }
+      else if (s === 0) { cls = 'hm-0'; title += ' — Missed'; }
+      else { title += ' — Not attempted'; }
       html += `<td><div class="hm-cell ${cls}" title="${title}" onclick="openSingleQuestion('${yr}-${i}')"></div></td>`;
     }
     html += '</tr>';
@@ -193,7 +425,8 @@ function renderAnalysis() {
 
 // ==================== STUDY CHECKLIST ====================
 function renderStudyChecklist() {
-  const saved = JSON.parse(localStorage.getItem('usabo_study_checklist') || '{}');
+  if (!currentUser) return;
+  const saved = getUserChecklist(currentUser.id);
   const el = document.getElementById('study-checklist');
   el.innerHTML = STUDY_PLAN.map(item => `
     <label class="checklist-item ${saved[item.id] ? 'done' : ''}">
@@ -204,9 +437,10 @@ function renderStudyChecklist() {
 }
 
 window.toggleStudyItem = function(id, checked) {
-  const saved = JSON.parse(localStorage.getItem('usabo_study_checklist') || '{}');
+  if (!currentUser) return;
+  const saved = getUserChecklist(currentUser.id);
   saved[id] = checked;
-  localStorage.setItem('usabo_study_checklist', JSON.stringify(saved));
+  saveUserChecklist(currentUser.id, saved);
   renderStudyChecklist();
 };
 
@@ -214,15 +448,12 @@ window.toggleStudyItem = function(id, checked) {
 function initSolverControls() {
   const years = [...new Set(QUESTIONS.map(q => q.year))].sort((a, b) => a - b);
   const container = document.getElementById('year-chips');
-  container.innerHTML = years.map(yr => {
-    const worked = AMY_WORKED_YEARS.includes(yr);
-    return `
-      <label class="year-chip ${worked ? 'checked' : ''}" data-year="${yr}">
-        <input type="checkbox" value="${yr}" ${worked ? 'checked' : ''} />
-        ${yr}${worked ? '' : ' <span style="font-size:0.72rem;font-weight:500;color:var(--text-light);">(new)</span>'}
-      </label>
-    `;
-  }).join('');
+  container.innerHTML = years.map(yr => `
+    <label class="year-chip" data-year="${yr}">
+      <input type="checkbox" value="${yr}" />
+      ${yr}
+    </label>
+  `).join('');
 
   container.querySelectorAll('input').forEach(inp => {
     inp.addEventListener('change', () => {
@@ -234,6 +465,15 @@ function initSolverControls() {
   document.getElementById('btn-years-amy').addEventListener('click', () => {
     container.querySelectorAll('input').forEach(inp => {
       const ok = AMY_WORKED_YEARS.includes(Number(inp.value));
+      inp.checked = ok;
+      inp.closest('.year-chip').classList.toggle('checked', ok);
+    });
+    updatePoolCount();
+  });
+
+  document.getElementById('btn-years-recent').addEventListener('click', () => {
+    container.querySelectorAll('input').forEach(inp => {
+      const ok = Number(inp.value) >= 2020;
       inp.checked = ok;
       inp.closest('.year-chip').classList.toggle('checked', ok);
     });
@@ -258,23 +498,25 @@ function initSolverControls() {
 
   document.getElementById('chk-wrong-only').addEventListener('change', updatePoolCount);
   document.getElementById('sel-topic').addEventListener('change', updatePoolCount);
-  document.getElementById('btn-start-session').addEventListener('click', startRandomSession);
+  document.getElementById('btn-start-session').addEventListener('click', startPracticeSession);
   document.getElementById('btn-check-answer').addEventListener('click', checkCurrentAnswer);
   document.getElementById('btn-next-question').addEventListener('click', nextQuestion);
   document.getElementById('btn-end-session').addEventListener('click', finishSession);
   document.getElementById('btn-new-session').addEventListener('click', () => {
     document.getElementById('solver-summary-card').style.display = 'none';
     document.getElementById('solver-setup-card').style.display = 'block';
+    updatePoolCount();
   });
   document.getElementById('btn-clear-history').addEventListener('click', () => {
-    if (confirm('Clear all saved practice session history?')) {
-      localStorage.removeItem('usabo_session_history');
+    if (!currentUser) return;
+    if (confirm(`Clear all saved online practice history for ${currentUser.name}?`)) {
+      localStorage.removeItem(`usabo_user_${currentUser.id}_history`);
+      localStorage.removeItem(`usabo_user_${currentUser.id}_records`);
       renderSessionHistory();
+      renderAnalysis();
+      updatePoolCount();
     }
   });
-
-  updatePoolCount();
-  renderSessionHistory();
 }
 
 function getSelectedYears() {
@@ -290,10 +532,7 @@ function getMatchingPool() {
     if (!years.has(q.year)) return false;
     if (!q.answer || q.answer === 'DISCARDED' || q.answer === 'N/A') return false;
     if (topic !== 'ALL' && q.topic !== topic) return false;
-    if (wrongOnly) {
-      // Only problems Amy attempted and did NOT get full credit (score < 1)
-      if (q.amy_score === null || q.amy_score >= 1.0) return false;
-    }
+    if (wrongOnly && !wasPreviouslyWrong(q)) return false;
     return true;
   });
 }
@@ -314,14 +553,21 @@ function shuffle(arr) {
   return a;
 }
 
-function startRandomSession() {
+function startPracticeSession() {
   const pool = getMatchingPool();
   if (!pool.length) return;
+  const randomize = document.getElementById('chk-randomize').checked;
   const count = Number(document.getElementById('sel-count').value);
-  const chosen = shuffle(pool).slice(0, Math.min(count, pool.length));
+
+  const ordered = randomize
+    ? shuffle(pool)
+    : [...pool].sort((a, b) => (a.year - b.year) || (a.number - b.number));
+
+  const chosen = ordered.slice(0, Math.min(count, ordered.length));
   beginSession(chosen, {
     years: getSelectedYears(),
     wrongOnly: document.getElementById('chk-wrong-only').checked,
+    randomize,
     topic: document.getElementById('sel-topic').value,
   });
 }
@@ -330,7 +576,7 @@ window.openSingleQuestion = function(qid) {
   const q = QUESTIONS.find(x => x.id === qid);
   if (!q) return;
   switchTab('solver');
-  beginSession([q], { years: [q.year], wrongOnly: false, topic: q.topic, single: true });
+  beginSession([q], { years: [q.year], wrongOnly: false, randomize: false, topic: q.topic, single: true });
 };
 
 function beginSession(qList, meta) {
@@ -364,12 +610,13 @@ function renderCurrentQuestion() {
     `<span class="badge badge-primary">${q.topic}</span>`,
     `<span class="badge badge-slate">${q.subtopic}</span>`,
   ];
-  if (q.amy_score !== null) {
-    if (q.amy_score === 0) badges.push(`<span class="badge badge-rose">Amy previously missed</span>`);
-    else if (q.amy_score < 1) badges.push(`<span class="badge badge-amber">Amy previously partial (${q.amy_score})</span>`);
-    else badges.push(`<span class="badge badge-emerald">Amy previously got right</span>`);
+  const prevScore = getEffectiveScore(q);
+  if (prevScore !== null) {
+    if (prevScore === 0) badges.push(`<span class="badge badge-rose">${escapeHtml(currentUser.name)} previously missed</span>`);
+    else if (prevScore < 1) badges.push(`<span class="badge badge-amber">${escapeHtml(currentUser.name)} previously partial (${prevScore})</span>`);
+    else badges.push(`<span class="badge badge-emerald">${escapeHtml(currentUser.name)} previously got right</span>`);
   } else {
-    badges.push(`<span class="badge badge-blue">New for Amy</span>`);
+    badges.push(`<span class="badge badge-blue">New for ${escapeHtml(currentUser.name)}</span>`);
   }
   document.getElementById('prob-badges').innerHTML = badges.join('');
 
@@ -381,7 +628,6 @@ function renderCurrentQuestion() {
 
   document.getElementById('prob-stem').textContent = q.stem;
 
-  // Figures
   const figBox = document.getElementById('prob-figures');
   if (q.images && q.images.length > 0) {
     figBox.innerHTML = q.images.map(src => `
@@ -400,8 +646,7 @@ function renderCurrentQuestion() {
   const multi = isMultiAnswer(q);
   document.getElementById('prob-multiselect-hint').style.display = multi ? 'block' : 'none';
 
-  // Options A-E
-  const optLetters = ['A', 'B', 'C', 'D', 'E'];
+  const optLetters = ['A', 'B', 'C', 'D', 'E'].filter(l => (q.options && q.options[l]) || l !== 'E' || q.year !== 2003);
   const optEl = document.getElementById('prob-options');
   optEl.innerHTML = optLetters.map(letter => {
     const text = (q.options && q.options[letter]) ? q.options[letter] : `Choice ${letter} (see exam figure above)`;
@@ -444,6 +689,18 @@ function checkCurrentAnswer() {
   const isCorrect = chosenArr.length === expectedArr.length && chosenArr.every((v, i) => v === expectedArr[i]);
 
   session.results.push({ q, chosen: chosenArr.join('+'), correct: isCorrect });
+
+  // Persist per-problem record for current user immediately
+  if (currentUser) {
+    const recs = getUserRecords(currentUser.id);
+    const prev = recs[q.id] || { attempts: 0 };
+    recs[q.id] = {
+      score: isCorrect ? 1 : 0,
+      attempts: (prev.attempts || 0) + 1,
+      lastDate: new Date().toISOString(),
+    };
+    saveUserRecords(currentUser.id, recs);
+  }
 
   document.querySelectorAll('#prob-options .option-btn').forEach(btn => {
     btn.disabled = true;
@@ -492,24 +749,25 @@ function finishSession() {
   const correct = session.results.filter(r => r.correct).length;
   const pct = Math.round((correct / answered) * 100);
 
-  // Save to history
-  const history = JSON.parse(localStorage.getItem('usabo_session_history') || '[]');
-  history.unshift({
-    date: new Date().toISOString(),
-    correct,
-    total: answered,
-    pct,
-    years: session.meta.years,
-    wrongOnly: session.meta.wrongOnly,
-    topic: session.meta.topic,
-  });
-  localStorage.setItem('usabo_session_history', JSON.stringify(history.slice(0, 50)));
+  if (currentUser) {
+    const history = getUserHistory(currentUser.id);
+    history.unshift({
+      date: new Date().toISOString(),
+      correct,
+      total: answered,
+      pct,
+      years: session.meta.years,
+      wrongOnly: session.meta.wrongOnly,
+      randomize: session.meta.randomize,
+      topic: session.meta.topic,
+    });
+    saveUserHistory(currentUser.id, history);
+  }
 
-  // Render summary
   document.getElementById('summary-content').innerHTML = `
     <div class="grid grid-3" style="margin:14px 0 18px;">
       <div class="card" style="background:var(--surface-2);box-shadow:none;">
-        <div class="kpi-label">Session Score</div>
+        <div class="kpi-label">Session Score (${escapeHtml(currentUser.name)})</div>
         <div class="kpi-value" style="color:${pctColor(pct)};">${correct} / ${answered}</div>
       </div>
       <div class="card" style="background:var(--surface-2);box-shadow:none;">
@@ -517,9 +775,9 @@ function finishSession() {
         <div class="kpi-value" style="color:${pctColor(pct)};">${pct}%</div>
       </div>
       <div class="card" style="background:var(--surface-2);box-shadow:none;">
-        <div class="kpi-label">Filter Used</div>
-        <div style="font-weight:700;margin-top:8px;font-size:0.92rem;">
-          ${session.meta.wrongOnly ? 'Wrong Only' : 'All Problems'} · ${session.meta.topic === 'ALL' ? 'All Topics' : session.meta.topic}
+        <div class="kpi-label">Mode</div>
+        <div style="font-weight:700;margin-top:8px;font-size:0.9rem;">
+          ${session.meta.wrongOnly ? 'Wrong Only' : 'All'} · ${session.meta.randomize ? 'Randomized' : 'In Order'} · ${session.meta.topic === 'ALL' ? 'All Topics' : session.meta.topic}
         </div>
       </div>
     </div>
@@ -541,23 +799,25 @@ function finishSession() {
 
   document.getElementById('solver-summary-card').style.display = 'block';
   renderSessionHistory();
+  renderAnalysis();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderSessionHistory() {
-  const history = JSON.parse(localStorage.getItem('usabo_session_history') || '[]');
+  if (!currentUser) return;
+  const history = getUserHistory(currentUser.id);
   const body = document.getElementById('session-history-body');
   if (!history.length) {
-    body.innerHTML = `<p style="color:var(--text-light);font-size:0.9rem;">No practice sessions completed yet. Start a session above to begin tracking Amy's progress!</p>`;
+    body.innerHTML = `<p style="color:var(--text-light);font-size:0.9rem;">No online practice sessions completed yet for <strong>${escapeHtml(currentUser.name)}</strong>. Start a session above to begin tracking progress!</p>`;
     return;
   }
   const avgPct = Math.round(history.reduce((s, h) => s + h.pct, 0) / history.length);
   const totalSolved = history.reduce((s, h) => s + h.total, 0);
   body.innerHTML = `
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;font-size:0.88rem;">
-      <span class="badge badge-primary">Sessions: ${history.length}</span>
+      <span class="badge badge-primary">${escapeHtml(currentUser.name)}'s Sessions: ${history.length}</span>
       <span class="badge badge-emerald">Total Practiced: ${totalSolved} Qs</span>
-      <span class="badge badge-blue">Avg Session Accuracy: ${avgPct}%</span>
+      <span class="badge badge-blue">Avg Accuracy: ${avgPct}%</span>
     </div>
     <table class="data-table">
       <thead><tr><th>Date</th><th>Years</th><th>Mode</th><th>Score</th><th>Accuracy</th></tr></thead>
@@ -565,11 +825,12 @@ function renderSessionHistory() {
         ${history.map(h => {
           const dt = new Date(h.date).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           const yrs = h.years.length > 4 ? `${h.years[0]}–${h.years[h.years.length-1]} (${h.years.length})` : h.years.join(', ');
+          const orderBadge = h.randomize === false ? '<span class="badge badge-blue">In Order</span>' : '<span class="badge badge-slate">Random</span>';
           return `
             <tr>
               <td>${dt}</td>
               <td>${yrs}</td>
-              <td>${h.wrongOnly ? '<span class="badge badge-amber">Wrong Only</span>' : '<span class="badge badge-slate">All</span>'} ${h.topic !== 'ALL' ? `<span class="badge badge-slate">${h.topic.split(' ')[0]}</span>` : ''}</td>
+              <td>${h.wrongOnly ? '<span class="badge badge-amber">Wrong Only</span>' : '<span class="badge badge-slate">All</span>'} ${orderBadge}</td>
               <td><strong>${h.correct} / ${h.total}</strong></td>
               <td><strong style="color:${pctColor(h.pct)};">${h.pct}%</strong></td>
             </tr>
@@ -589,7 +850,31 @@ function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// ==================== BOOTSTRAP ====================
+// ==================== USER PICKER EVENTS & BOOTSTRAP ====================
+document.getElementById('btn-switch-user').addEventListener('click', () => {
+  renderUserPicker();
+  document.getElementById('user-overlay').classList.add('open');
+});
+
+document.getElementById('new-user-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = document.getElementById('new-user-input');
+  const name = input.value.trim();
+  if (!name) return;
+  const users = getUsers();
+  const existing = users.find(u => u.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    input.value = '';
+    selectUser(existing.id);
+    return;
+  }
+  const id = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  users.push({ id, name, isAmy: false, createdAt: new Date().toISOString() });
+  saveUsers(users);
+  input.value = '';
+  selectUser(id);
+});
+
 async function init() {
   try {
     const [qRes, aRes] = await Promise.all([
@@ -597,12 +882,12 @@ async function init() {
       fetch('data/analysis.json'),
     ]);
     QUESTIONS = await qRes.json();
-    ANALYSIS = await aRes.json();
+    AMY_ANALYSIS = await aRes.json();
 
-    renderAnalysis();
-    renderStudyChecklist();
     initSolverControls();
+    renderUserPicker();
 
+    // Always show the user picker on landing so anyone can choose Amy or create a new user
     const hash = window.location.hash.replace('#', '');
     if (['analysis', 'study-guide', 'solver', 'cheatsheets'].includes(hash)) {
       switchTab(hash);
