@@ -349,7 +349,7 @@ function renderAnalysis() {
 
   const o = data.overall;
   sub.textContent = currentUser.isAmy
-    ? 'Comprehensive diagnostic across Amy’s 12 completed USABO Open Exams (2010–2021, 598 scored questions).'
+    ? 'Comprehensive diagnostic across Amy’s 12 completed USABO Open Exams (2010–2021, 599 scored questions).'
     : `Live diagnostic computed from ${currentUser.name}'s ${o.total_questions} practiced USABO questions.`;
 
   callout.style.display = currentUser.isAmy ? 'block' : 'none';
@@ -1009,8 +1009,8 @@ document.getElementById('new-user-form').addEventListener('submit', e => {
 async function init() {
   try {
     const [qRes, aRes] = await Promise.all([
-      fetch('data/questions.json?v=5'),
-      fetch('data/analysis.json?v=5'),
+      fetch('data/questions.json?v=6'),
+      fetch('data/analysis.json?v=6'),
     ]);
     QUESTIONS = await qRes.json();
     AMY_ANALYSIS = await aRes.json();
