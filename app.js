@@ -3,9 +3,10 @@
 let QUESTIONS = [];
 let AMY_ANALYSIS = null;
 
-const AMY_WORKED_YEARS = [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019];
+const AMY_WORKED_YEARS = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021];
 // Official USABO Open Exam Semifinalist Cutoffs (out of 50)
 const USABO_CUTOFFS = {
+  2010: 21.0,
   2011: 29.0,
   2012: 24.0,
   2013: 28.5,
@@ -126,7 +127,7 @@ function renderUserPicker() {
     const recs = getUserRecords(u.id);
     const practicedCount = Object.keys(recs).length;
     const sub = u.isAmy
-      ? `9 historical exams (2011–2019) · ${hist.length} online session${hist.length === 1 ? '' : 's'}`
+      ? `12 historical exams (2010–2021) · ${hist.length} online session${hist.length === 1 ? '' : 's'}`
       : hist.length > 0
         ? `${hist.length} online session${hist.length === 1 ? '' : 's'} · ${practicedCount} problem${practicedCount === 1 ? '' : 's'} practiced`
         : 'New profile · No practice history yet';
@@ -348,7 +349,7 @@ function renderAnalysis() {
 
   const o = data.overall;
   sub.textContent = currentUser.isAmy
-    ? 'Comprehensive diagnostic across Amy’s 9 completed USABO Open Exams (2011–2019, 449 scored questions).'
+    ? 'Comprehensive diagnostic across Amy’s 12 completed USABO Open Exams (2010–2021, 598 scored questions).'
     : `Live diagnostic computed from ${currentUser.name}'s ${o.total_questions} practiced USABO questions.`;
 
   callout.style.display = currentUser.isAmy ? 'block' : 'none';
@@ -1008,8 +1009,8 @@ document.getElementById('new-user-form').addEventListener('submit', e => {
 async function init() {
   try {
     const [qRes, aRes] = await Promise.all([
-      fetch('data/questions.json'),
-      fetch('data/analysis.json'),
+      fetch('data/questions.json?v=5'),
+      fetch('data/analysis.json?v=5'),
     ]);
     QUESTIONS = await qRes.json();
     AMY_ANALYSIS = await aRes.json();
